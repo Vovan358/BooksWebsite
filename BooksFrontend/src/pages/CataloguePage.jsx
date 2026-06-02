@@ -198,6 +198,8 @@ function CataloguePage() {
           <Pagination
             page={pageData.page}
             totalPages={pageData.totalPages}
+            totalItems={visibleBooks.length}
+            pageSize={PAGE_SIZE}
             onPageChange={handlePageChange}
           />
         </>

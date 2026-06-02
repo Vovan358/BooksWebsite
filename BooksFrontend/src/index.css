@@ -130,15 +130,17 @@ body {
   min-height: 38px;
   padding: 7px 12px;
   border-radius: 6px;
-  background: #fcaa2f;
-  color: #212121;
+  background: linear-gradient(135deg, #fff0a3 0%, #ffd54f 34%, #ffb300 68%, #f57c00 100%);
+  color: #2b2100;
   font-weight: 700;
   text-decoration: none;
   box-sizing: border-box;
+  box-shadow: 0 8px 20px rgba(255, 179, 0, 0.24);
 }
 
 .header-action:hover {
-  background: #ff9800;
+  background: linear-gradient(135deg, #fff6c7 0%, #ffe082 34%, #ffc107 68%, #fb8c00 100%);
+  box-shadow: 0 10px 26px rgba(255, 179, 0, 0.34);
 }
 
 .header-action-left {
@@ -332,13 +334,13 @@ body {
 }
 
 :root[data-theme="light"] .header-action {
-  background: #f59e0b;
-  color: #1f2937;
-  box-shadow: 0 8px 22px rgba(245, 158, 11, 0.18);
+  background: linear-gradient(135deg, #fff0a3 0%, #ffd54f 34%, #ffb300 68%, #f57c00 100%);
+  color: #2b2100;
+  box-shadow: 0 8px 22px rgba(245, 158, 11, 0.2);
 }
 
 :root[data-theme="light"] .header-action:hover {
-  background: #e58d00;
+  background: linear-gradient(135deg, #fff6c7 0%, #ffe082 34%, #ffc107 68%, #fb8c00 100%);
 }
 
 :root[data-theme="light"] .header-admin-link {

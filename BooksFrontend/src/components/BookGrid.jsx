@@ -5,7 +5,7 @@ import { useToast } from "../context/ToastContext";
 import { getBookBadge, getImageUrl, getRatingClass } from "../utils/books";
 import { pluralRu } from "../utils/plural";
 
-function BookGrid({ books, leaderSource = books }) {
+function BookGrid({ books, leaderSource = null }) {
   const { items, addToCart, removeFromCart } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
   const { showToast } = useToast();
@@ -54,7 +54,7 @@ function BookGrid({ books, leaderSource = books }) {
         const inCart = items.find((item) => item.bookId === book.id)?.quantity || 0;
         const isDisabled = !book.available || book.stock < 1;
         const rating = book.averageRating || 0;
-        const badge = getBookBadge(book, leaderSource);
+        const badge = leaderSource ? getBookBadge(book, leaderSource) : "";
         const favorite = isFavorite(book.id);
 
         return (

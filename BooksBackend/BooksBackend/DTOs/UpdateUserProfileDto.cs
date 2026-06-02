@@ -7,7 +7,6 @@ public class UpdateUserProfileDto
     [MaxLength(60)]
     public string Description { get; set; } = string.Empty;
 
-    [EmailAddress]
     public string Email { get; set; } = string.Empty;
 
     public string Country { get; set; } = string.Empty;

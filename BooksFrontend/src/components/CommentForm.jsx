@@ -50,15 +50,19 @@ function CommentForm({ book, hasReviewed, onAdd }) {
         rows={4}
       />
       <span className="muted">{text.length}/1000</span>
-      <input
-        className="form-input"
-        type="number"
-        min="0"
-        max="10"
-        value={rating}
-        onChange={(e) => setRating(e.target.value)}
-        required
-      />
+      <div className="rating-picker" aria-label="Оценка книги">
+        {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => (
+          <button
+            className={`rating-picker-button ${rating === value ? "is-active" : ""}`}
+            key={value}
+            onClick={() => setRating(value)}
+            style={{ "--rating-index": value - 1 }}
+            type="button"
+          >
+            {value}
+          </button>
+        ))}
+      </div>
       <button className="btn btn-primary" type="submit">
         Оставить отзыв
       </button>

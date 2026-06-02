@@ -34,7 +34,9 @@ public class LeaderboardController : ControllerBase
             })
             .ToListAsync();
 
-        var ordered = OrderRows(users, sortBy)
+        var eligibleUsers = FilterRowsByMetric(users, sortBy).ToList();
+
+        var ordered = OrderRows(eligibleUsers, sortBy)
             .ThenBy(r => r.Username)
             .ToList();
 
@@ -81,6 +83,18 @@ public class LeaderboardController : ControllerBase
         };
     }
 
+    private static IEnumerable<LeaderboardRowDto> FilterRowsByMetric(
+        IEnumerable<LeaderboardRowDto> rows,
+        string sortBy)
+    {
+        return sortBy switch
+        {
+            "moneySpent" => rows.Where(r => r.MoneySpent > 0),
+            "commentsLeft" => rows.Where(r => r.CommentsLeft > 0),
+            _ => rows.Where(r => r.BooksBought > 0)
+        };
+    }
+
     private UserLeaderboardRanksDto? BuildCurrentUserRanks(List<LeaderboardRowDto> rows)
     {
         var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -103,7 +117,8 @@ public class LeaderboardController : ControllerBase
 
     private static int GetRank(List<LeaderboardRowDto> rows, int userId, string sortBy)
     {
-        var ordered = OrderRows(rows, sortBy)
+        var eligibleRows = FilterRowsByMetric(rows, sortBy);
+        var ordered = OrderRows(eligibleRows, sortBy)
             .ThenBy(r => r.Username)
             .ToList();
 

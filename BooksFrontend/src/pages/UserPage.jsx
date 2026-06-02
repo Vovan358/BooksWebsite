@@ -142,6 +142,8 @@ function UserPage() {
                 <Pagination
                   page={favoritePageData.page}
                   totalPages={favoritePageData.totalPages}
+                  totalItems={filteredFavorites.length}
+                  pageSize={FAVORITES_PAGE_SIZE}
                   onPageChange={setFavoritePage}
                 />
               </>
@@ -193,6 +195,8 @@ function UserPage() {
               <Pagination
                 page={orderPageData.page}
                 totalPages={orderPageData.totalPages}
+                totalItems={profile.orders.length}
+                pageSize={ORDERS_PAGE_SIZE}
                 onPageChange={setOrderPage}
               />
             </>

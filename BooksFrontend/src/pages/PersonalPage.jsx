@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getMyOrders, getMyStats } from "../api/api";
 import BookGrid from "../components/BookGrid";
 import Pagination from "../components/Pagination";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useFavorites } from "../context/FavoritesContext";
 import { useProfile } from "../context/ProfileContext";
@@ -62,6 +62,56 @@ function filterOrders(orders, search) {
       .toLowerCase();
     const date = new Date(order.date).toLocaleString().toLowerCase();
     return books.includes(query) || date.includes(query);
+  });
+}
+
+function resizeAvatar(file) {
+  const MAX_SIZE = 256;
+  const MIME_TYPE = "image/jpeg";
+  const QUALITY = 0.82;
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onerror = () => reject(new Error("Не удалось прочитать изображение."));
+    reader.onload = () => {
+      const image = new Image();
+
+      image.onerror = () => reject(new Error("Не удалось обработать изображение."));
+      image.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = MAX_SIZE;
+        canvas.height = MAX_SIZE;
+
+        const context = canvas.getContext("2d");
+        if (!context) {
+          reject(new Error("Не удалось подготовить изображение."));
+          return;
+        }
+
+        const side = Math.min(image.width, image.height);
+        const sourceX = (image.width - side) / 2;
+        const sourceY = (image.height - side) / 2;
+
+        context.drawImage(
+          image,
+          sourceX,
+          sourceY,
+          side,
+          side,
+          0,
+          0,
+          MAX_SIZE,
+          MAX_SIZE
+        );
+
+        resolve(canvas.toDataURL(MIME_TYPE, QUALITY));
+      };
+
+      image.src = reader.result;
+    };
+
+    reader.readAsDataURL(file);
   });
 }
 
@@ -132,14 +182,16 @@ function PersonalPage() {
   const saveProfileForm = async (nextForm = profileForm) => {
     if (nextForm.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextForm.email)) {
       showToast("Введите корректный email.", "error");
-      return;
+      return false;
     }
 
     try {
       await saveProfile(nextForm);
       showToast("Профиль сохранён.");
-    } catch {
-      showToast("Не удалось сохранить профиль.", "error");
+      return true;
+    } catch (error) {
+      showToast(error.message || "Не удалось сохранить профиль.", "error");
+      return false;
     }
   };
 
@@ -151,17 +203,30 @@ function PersonalPage() {
     await saveProfileForm(nextForm);
   };
 
-  const handleAvatarChange = (event) => {
+  const handleAvatarChange = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const nextForm = { ...profileForm, avatarUrl: reader.result };
+    if (!file.type.startsWith("image/")) {
+      showToast("Выберите файл изображения.", "error");
+      event.target.value = "";
+      return;
+    }
+
+    try {
+      const avatarUrl = await resizeAvatar(file);
+      const previousForm = profileForm;
+      const nextForm = { ...profileForm, avatarUrl };
       setProfileForm(nextForm);
-      await saveProfileForm(nextForm);
-    };
-    reader.readAsDataURL(file);
+      const saved = await saveProfileForm(nextForm);
+      if (!saved) {
+        setProfileForm(previousForm);
+      }
+    } catch {
+      showToast("Не удалось обработать аватарку.", "error");
+    } finally {
+      event.target.value = "";
+    }
   };
 
   if (!user) {
@@ -404,10 +469,12 @@ function PersonalPage() {
             <div className="empty-state">Книги не найдены.</div>
           ) : (
             <>
-              <BookGrid books={favoritePageData.items} leaderSource={favorites} />
+              <BookGrid books={favoritePageData.items} />
               <Pagination
                 page={favoritePageData.page}
                 totalPages={favoritePageData.totalPages}
+                totalItems={filteredFavorites.length}
+                pageSize={FAVORITES_PAGE_SIZE}
                 onPageChange={setFavoritePage}
               />
             </>
@@ -459,7 +526,14 @@ function PersonalPage() {
                   </div>
                   <div className="order-images">
                     {order.items.slice(0, 3).map((item) => (
-                      <img key={item.bookId} src={getImageUrl(item)} alt={item.title} />
+                      <Link
+                        className="order-book-link"
+                        key={item.bookId}
+                        to={`/books/${item.bookId}`}
+                        state={{ from: "/personal", bookTitle: item.title }}
+                      >
+                        <img src={getImageUrl(item)} alt={item.title} />
+                      </Link>
                     ))}
                   </div>
                 </article>
@@ -467,6 +541,8 @@ function PersonalPage() {
               <Pagination
                 page={orderPageData.page}
                 totalPages={orderPageData.totalPages}
+                totalItems={filteredOrders.length}
+                pageSize={ORDERS_PAGE_SIZE}
                 onPageChange={setOrderPage}
               />
             </>

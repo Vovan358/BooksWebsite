@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { getBook, getBooks } from "../api/api";
 import BookGrid from "../components/BookGrid";
@@ -23,7 +23,7 @@ function BookPage() {
   const { isAdmin } = useProfile();
   const { showToast } = useToast();
 
-  const loadBook = async () => {
+  const loadBook = useCallback(async () => {
     try {
       const [data, allBooks] = await Promise.all([getBook(id), getBooks()]);
       setBook(data);
@@ -36,12 +36,24 @@ function BookPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     setLoading(true);
     loadBook();
-  }, [id]);
+  }, [loadBook]);
+
+  const currentBookId = book?.id;
+  const recommendations = useMemo(() => {
+    if (!currentBookId) return [];
+
+    return books
+      .filter((candidate) => candidate.id !== currentBookId)
+      .map((candidate) => ({ candidate, sort: Math.random() }))
+      .sort((a, b) => a.sort - b.sort)
+      .slice(0, 2)
+      .map((item) => item.candidate);
+  }, [currentBookId, books]);
 
   if (loading) {
     return (
@@ -73,10 +85,6 @@ function BookPage() {
   const hasComments = (book.commentsNumber || 0) > 0;
   const soldCount = book.soldCount || 0;
   const favoritesCount = book.favoritesCount || 0;
-  const recommendations = books
-    .filter((candidate) => candidate.id !== book.id)
-    .sort((a, b) => ((a.id * 17) % 101) - ((b.id * 17) % 101))
-    .slice(0, 2);
   const handleAddToCart = () => {
     if (inCart >= book.stock) {
       showToast("В корзине уже максимальное количество.", "error");

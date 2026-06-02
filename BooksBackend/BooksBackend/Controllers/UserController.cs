@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
 [ApiController]
@@ -41,10 +42,14 @@ public class UserController : ControllerBase
             return BadRequest(ModelState);
 
         var profile = await EnsureProfile(userId.Value);
+        var email = dto.Email.Trim();
+
+        if (!string.IsNullOrEmpty(email) && !new EmailAddressAttribute().IsValid(email))
+            return BadRequest("Invalid email");
 
         profile.AvatarUrl = dto.AvatarUrl;
         profile.Description = dto.Description;
-        profile.Email = dto.Email;
+        profile.Email = email;
         profile.Country = dto.Country;
         profile.City = dto.City;
         profile.Street = dto.Street;

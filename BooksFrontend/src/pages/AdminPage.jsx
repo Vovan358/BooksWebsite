@@ -5,6 +5,7 @@ import {
   createAdminBook,
   deleteAdminBook,
   deleteAdminComment,
+  getBook,
   getAdminBooks,
   getAdminComments,
   getAdminDashboard,
@@ -214,7 +215,13 @@ function AdminUsers() {
           ))}
         </tbody>
       </table>}
-      <Pagination page={data?.page || 1} totalPages={data?.totalPages || 1} onPageChange={setPage} />
+      <Pagination
+        page={data?.page || 1}
+        totalPages={data?.totalPages || 1}
+        totalItems={data?.totalItems || 0}
+        pageSize={data?.pageSize || PAGE_SIZE}
+        onPageChange={setPage}
+      />
     </section>
   );
 }
@@ -286,7 +293,13 @@ function AdminOrders() {
           ))}
         </tbody>
       </table>}
-      <Pagination page={data?.page || 1} totalPages={data?.totalPages || 1} onPageChange={setPage} />
+      <Pagination
+        page={data?.page || 1}
+        totalPages={data?.totalPages || 1}
+        totalItems={data?.totalItems || 0}
+        pageSize={data?.pageSize || PAGE_SIZE}
+        onPageChange={setPage}
+      />
     </section>
   );
 }
@@ -391,7 +404,13 @@ function AdminComments({ onChanged, showToast }) {
           </article>
         ))}
       </div>}
-      <Pagination page={data?.page || 1} totalPages={data?.totalPages || 1} onPageChange={setPage} />
+      <Pagination
+        page={data?.page || 1}
+        totalPages={data?.totalPages || 1}
+        totalItems={data?.totalItems || 0}
+        pageSize={data?.pageSize || PAGE_SIZE}
+        onPageChange={setPage}
+      />
     </section>
   );
 }
@@ -430,14 +449,36 @@ function AdminBooks({ onChanged, showToast }) {
 
   useEffect(() => {
     const editBookId = Number(location.state?.editBookId);
-    if (!editBookId || !data?.items) return;
+    if (!editBookId) return;
 
-    const book = data.items.find((item) => item.id === editBookId);
+    const book = data?.items?.find((item) => item.id === editBookId);
     if (book) {
-      openEdit(book);
-      navigate(location.pathname, { replace: true, state: null });
+      Promise.resolve().then(() => {
+        openEdit(book);
+        navigate(location.pathname, { replace: true, state: null });
+      });
+      return;
     }
-  }, [data, location.pathname, location.state, navigate]);
+
+    getBook(editBookId)
+      .then((loadedBook) => {
+        setEditingBook({
+          id: loadedBook.id,
+          title: loadedBook.title,
+          author: loadedBook.author,
+          price: loadedBook.price,
+          stock: loadedBook.stock,
+          description: loadedBook.description,
+          imageUrl: loadedBook.imageUrl,
+          isHidden: loadedBook.isHidden,
+        });
+        navigate(location.pathname, { replace: true, state: null });
+      })
+      .catch(() => {
+        showToast("Не удалось открыть книгу для редактирования.", "error");
+        navigate(location.pathname, { replace: true, state: null });
+      });
+  }, [data, location.pathname, location.state, navigate, showToast]);
 
   useEffect(() => {
     if (!menuBookId) return;
@@ -629,7 +670,13 @@ function AdminBooks({ onChanged, showToast }) {
           ))}
         </tbody>
       </table>}
-      <Pagination page={data?.page || 1} totalPages={data?.totalPages || 1} onPageChange={setPage} />
+      <Pagination
+        page={data?.page || 1}
+        totalPages={data?.totalPages || 1}
+        totalItems={data?.totalItems || 0}
+        pageSize={data?.pageSize || PAGE_SIZE}
+        onPageChange={setPage}
+      />
 
       {editingBook && (
         <BookEditor

@@ -13,6 +13,10 @@ const labels = {
   commentsLeft: "Количество оставленных комментариев",
 };
 
+function formatRank(rank) {
+  return rank > 0 ? `#${rank}` : "N/A";
+}
+
 function LeaderboardPage() {
   const { user, openAuth } = useAuth();
   const [sortBy, setSortBy] = useState("booksBought");
@@ -50,15 +54,15 @@ function LeaderboardPage() {
         {data?.currentUserRanks ? (
           <div className="stat-grid leaderboard-rank-grid">
             <div className="stat-tile">
-              <span className="stat-value">#{data.currentUserRanks.booksBoughtRank}</span>
+              <span className="stat-value">{formatRank(data.currentUserRanks.booksBoughtRank)}</span>
               <span className="stat-label">Место по купленным книгам</span>
             </div>
             <div className="stat-tile">
-              <span className="stat-value">#{data.currentUserRanks.moneySpentRank}</span>
+              <span className="stat-value">{formatRank(data.currentUserRanks.moneySpentRank)}</span>
               <span className="stat-label">Место по потраченным деньгам</span>
             </div>
             <div className="stat-tile">
-              <span className="stat-value">#{data.currentUserRanks.commentsLeftRank}</span>
+              <span className="stat-value">{formatRank(data.currentUserRanks.commentsLeftRank)}</span>
               <span className="stat-label">Место по оставленным отзывам</span>
             </div>
           </div>
@@ -122,7 +126,13 @@ function LeaderboardPage() {
               ))}
             </tbody>
           </table>
-          <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            totalItems={data?.totalUsers || 0}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+          />
         </div>
       </section>
     </main>

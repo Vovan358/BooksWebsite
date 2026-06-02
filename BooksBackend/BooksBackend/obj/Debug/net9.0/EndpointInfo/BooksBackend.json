@@ -1348,7 +1348,6 @@
           },
           "email": {
             "type": "string",
-            "format": "email",
             "nullable": true
           },
           "country": {

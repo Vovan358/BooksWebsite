@@ -182,7 +182,13 @@ function CommentsSection({ book, onChanged }) {
               />
             ))}
           </div>
-          <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            totalItems={sortedComments.length}
+            pageSize={COMMENT_PAGE_SIZE}
+            onPageChange={setPage}
+          />
         </>
       )}
     </section>
