@@ -1,4 +1,5 @@
-const BASE_URL = "https://localhost:7149/api";
+import { backend } from "../backend";
+export const BASE_URL = `${backend}/api`;
 
 async function request(url, options = {}) {
   const token = localStorage.getItem("token");

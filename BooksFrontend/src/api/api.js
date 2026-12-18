@@ -1,6 +1,5 @@
-import request from "./client";
+import request, { BASE_URL } from "./client";
 
-const BASE_URL = "https://localhost:7149/api";
 
 async function publicRequest(url, options = {}) {
   const response = await fetch(BASE_URL + url, {

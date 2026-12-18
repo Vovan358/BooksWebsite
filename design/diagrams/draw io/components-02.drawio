@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="02-Interfaces" name="02-Interfaces">
+    <mxGraphModel dx="1600" dy="1100" grid="1" gridSize="10" page="1" pageWidth="1600" pageHeight="1100">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="BooksWebsite · Синхронные интерфейсы" style="text;align=left;fontSize=30;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="45" y="15" width="1510" height="42" />
+        </mxCell>
+        <mxCell id="subtitle" value="Зависимость направлена от потребителя к поставщику · HTTP / JSON в изолированной сети стенда" style="text;align=left;fontSize=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="45" y="57" width="1510" height="30" />
+        </mxCell>
+        <mxCell id="edge0" edge="1" parent="1" source="StoreService" target="IdentityService" style="endArrow=open;endFill=0;strokeColor=#405574;strokeWidth=2;dashed=1;edgeStyle=none;exitX=0.5;exitY=0.0;entryX=0.0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="300" y="185" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge1" edge="1" parent="1" source="CommunityService" target="IdentityService" style="endArrow=open;endFill=0;strokeColor=#405574;strokeWidth=2;dashed=1;edgeStyle=none;exitX=0.5;exitY=0.0;entryX=1.0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1300" y="185" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge2" edge="1" parent="1" source="StatisticsService" target="IdentityService" style="endArrow=open;endFill=0;strokeColor=#405574;strokeWidth=2;dashed=1;edgeStyle=none;exitX=0.5;exitY=0.0;entryX=0.5;entryY=1.0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge3" edge="1" parent="1" source="CommunityService" target="StoreService" style="endArrow=open;endFill=0;strokeColor=#405574;strokeWidth=2;dashed=1;edgeStyle=none;exitX=0.0;exitY=0.25;entryX=1.0;entryY=0.25;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge4" edge="1" parent="1" source="StoreService" target="CommunityService" style="endArrow=open;endFill=0;strokeColor=#405574;strokeWidth=2;dashed=1;edgeStyle=none;exitX=1.0;exitY=0.8333333333333334;entryX=0.0;entryY=0.8333333333333334;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IdentityService" value="«component»&#10;IdentityService&#10;ProfileAccess / UserDirectory" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#eaf2ff;strokeColor=#405574;fontColor=#172b44;fontSize=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="590" y="125" width="420" height="120" />
+        </mxCell>
+        <mxCell id="StoreService" value="«component»&#10;StoreService&#10;BookLookup / Public Store API" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#eaf2ff;strokeColor=#405574;fontColor=#172b44;fontSize=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="410" width="420" height="120" />
+        </mxCell>
+        <mxCell id="CommunityService" value="«component»&#10;CommunityService&#10;BookSocialSummary / Public Community API" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#eaf2ff;strokeColor=#405574;fontColor=#172b44;fontSize=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1090" y="410" width="420" height="120" />
+        </mxCell>
+        <mxCell id="StatisticsService" value="«component»&#10;StatisticsService&#10;Public Statistics API" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#eaf2ff;strokeColor=#405574;fontColor=#172b44;fontSize=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="590" y="730" width="420" height="120" />
+        </mxCell>
+        <mxCell id="label0" value="I1 · приватность / пользователи" style="text;align=center;fontSize=16;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="188.0" y="271" width="244.0" height="28" />
+        </mxCell>
+        <mxCell id="label1" value="I2 · приватность / пользователи" style="text;align=center;fontSize=16;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1168.0" y="271" width="244.0" height="28" />
+        </mxCell>
+        <mxCell id="label2" value="I3 · приватность / пользователи" style="text;align=center;fontSize=16;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="678.0" y="646" width="244.0" height="28" />
+        </mxCell>
+        <mxCell id="label3" value="I4 · BookLookup · основные данные книг" style="text;align=center;fontSize=16;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="645.5" y="401" width="309.0" height="28" />
+        </mxCell>
+        <mxCell id="label4" value="I5 · BookSocialSummary · оценки и счётчики" style="text;align=center;fontSize=16;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="633.5" y="536" width="333.0" height="28" />
+        </mxCell>
+        <mxCell id="note0" value="I4 читает только StoreDb. I5 читает только CommunityDb. Рекурсивной цепочки вызовов нет." style="text;align=left;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="911" width="1510" height="28" />
+        </mxCell>
+        <mxCell id="note1" value="JWT проверяется локально по открытому ключу. Внутренние методы требуют служебной авторизации." style="text;align=left;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="946" width="1510" height="28" />
+        </mxCell>
+        <mxCell id="note2" value="При сбое Community каталог и покупка работают; оценки недоступны. Ошибка не равна отсутствию отзывов." style="text;align=left;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="981" width="1510" height="28" />
+        </mxCell>
+        <mxCell id="note3" value="Проверка приватности недоступна → чужой закрываемый блок не выдаётся. Свой адрес доступен владельцу и Admin." style="text;align=left;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1016" width="1510" height="28" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

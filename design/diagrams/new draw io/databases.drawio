@@ -1,0 +1,219 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="IdentityDb" id="IdentityDb">
+    <mxGraphModel page="1" pageWidth="1840" pageHeight="1350" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="BooksWebsite · IdentityDb · SQL Server" style="text;align=left;fontSize=25;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="25" width="1700" height="40" />
+        </mxCell>
+        <mxCell id="legend" value="PK — ключ; FK — связь внутри БД; EXT — внешняя ссылка без FK; NULL — необязательное поле" style="text;align=left;fontSize=19;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="73" width="1700" height="35" />
+        </mxCell>
+        <mxCell id="Users" value="Users&#10;Id : int  [PK IDENTITY]&#10;Username : nvarchar(64)&#10;NormalizedUsername : nvarchar(64)  [UK]&#10;PasswordHash : nvarchar(512)&#10;Role : varchar(5)&#10;CreatedAt : datetime2(3)&#10;DeletedAt : datetime2(3)  [NULL]" style="whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=12;fontSize=17;fillColor=#eaf2ff;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="150" width="520" height="250" />
+        </mxCell>
+        <mxCell id="UserProfiles" value="UserProfiles&#10;UserId : int  [PK FK]&#10;AvatarUrl : nvarchar(max)&#10;Description : nvarchar(60)&#10;Email : nvarchar(254)&#10;Country : nvarchar(100)&#10;City : nvarchar(100)&#10;Street : nvarchar(200)&#10;House : nvarchar(32)&#10;Apartment : nvarchar(32)&#10;PickupPoint : nvarchar(300)&#10;ShowFavorites : bit&#10;ShowOrderHistory : bit&#10;ShowStats : bit" style="whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=12;fontSize=17;fillColor=#eaf2ff;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="650" y="150" width="520" height="409" />
+        </mxCell>
+        <mxCell id="OutboxMessages" value="OutboxMessages&#10;EventId : uniqueidentifier  [PK]&#10;EventType : varchar(64)&#10;SchemaVersion : int&#10;EntityId : int&#10;ActorUserId : int  [NULL EXT]&#10;OccurredAt : datetime2(3)&#10;PayloadJson : nvarchar(max)&#10;TraceParent : varchar(55)  [NULL]&#10;TraceState : varchar(512)  [NULL]&#10;PublishedAt : datetime2(3)  [NULL]&#10;Attempts : int&#10;NextAttemptAt : datetime2(3)&#10;LastErrorCode : varchar(64)  [NULL]" style="whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=12;fontSize=17;fillColor=#fff4dc;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1250" y="150" width="520" height="409" />
+        </mxCell>
+        <mxCell id="rel0" edge="1" parent="1" source="Users" target="UserProfiles" value="1 : 0..1" style="endArrow=none;startArrow=none;edgeStyle=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="610.0" y="260.0" />
+              <mxPoint x="610.0" y="354.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note0" value="Все поля NOT NULL, кроме помеченных NULL. Время UTC; суммы — целые рубли. Жёлтые таблицы — технические." style="text;align=left;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="1228" width="1740" height="30" />
+        </mxCell>
+        <mxCell id="note1" value="CHECK, индексы и правила транзакций: 06-database-design.md и 07-data-dictionary.md. EXT не является межбазовым FK." style="text;align=left;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="1261" width="1740" height="30" />
+        </mxCell>
+        <mxCell id="note2" value="Физически Users → Profile: 1 : 0..1. Регистрация создаёт пользователя и профиль вместе (бизнес-правило 1 : 1)." style="text;align=left;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="1294" width="1740" height="30" />
+        </mxCell>
+        <mxCell id="deletion" parent="1" vertex="1" value="Логическое удаление  ·  Users.DeletedAt заполняется один раз.&#10;Учётная запись и профиль сохраняются, вход закрыт, профиль скрыт.&#10;Имя остаётся занятым. Заказы и отзывы не меняются.&#10;В той же транзакции в OutboxMessages записывается UserDeleted." style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#def4eb;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="50" y="830" width="1120" height="180" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="StoreDb" id="StoreDb">
+    <mxGraphModel page="1" pageWidth="1840" pageHeight="1350" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="BooksWebsite · StoreDb · SQL Server" style="text;align=left;fontSize=25;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="25" width="1700" height="40" />
+        </mxCell>
+        <mxCell id="legend" value="PK — ключ; FK — связь внутри БД; EXT — внешняя ссылка без FK; NULL — необязательное поле" style="text;align=left;fontSize=19;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="73" width="1700" height="35" />
+        </mxCell>
+        <mxCell id="Books" value="Books&#10;Id : int  [PK IDENTITY]&#10;Title : nvarchar(300)&#10;Author : nvarchar(200)&#10;Price : bigint&#10;Stock : int&#10;Description : nvarchar(1000)&#10;ImageUrl : nvarchar(max)&#10;CreatedAt : datetime2(3)&#10;IsHidden : bit&#10;DeletedAt : datetime2(3)  [NULL]&#10;RowVersion : rowversion" style="whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=12;fontSize=17;fillColor=#eaf2ff;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="150" width="520" height="355" />
+        </mxCell>
+        <mxCell id="Orders" value="Orders&#10;Id : int  [PK IDENTITY]&#10;UserId : int  [EXT]&#10;Date : datetime2(3)&#10;TotalPrice : bigint&#10;DeliveryAddress : nvarchar(1000)&#10;IdempotencyKey : uniqueidentifier&#10;RequestHash : binary(32)&#10;StatisticsEventId : uniqueidentifier&#10;UQ: UserId, IdempotencyKey" style="whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=12;fontSize=17;fillColor=#eaf2ff;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1250" y="150" width="520" height="301" />
+        </mxCell>
+        <mxCell id="OrderItems" value="OrderItems&#10;Id : int  [PK IDENTITY]&#10;OrderId : int  [FK]&#10;BookId : int  [FK]&#10;Quantity : int&#10;PriceAtMoment : bigint&#10;UQ: OrderId, BookId" style="whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=12;fontSize=17;fillColor=#eaf2ff;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="650" y="150" width="520" height="220" />
+        </mxCell>
+        <mxCell id="OutboxMessages" value="OutboxMessages&#10;EventId : uniqueidentifier  [PK]&#10;EventType : varchar(64)&#10;SchemaVersion : int&#10;EntityId : int&#10;ActorUserId : int  [NULL EXT]&#10;OccurredAt : datetime2(3)&#10;PayloadJson : nvarchar(max)&#10;TraceParent : varchar(55)  [NULL]&#10;TraceState : varchar(512)  [NULL]&#10;PublishedAt : datetime2(3)  [NULL]&#10;Attempts : int&#10;NextAttemptAt : datetime2(3)&#10;LastErrorCode : varchar(64)  [NULL]" style="whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=12;fontSize=17;fillColor=#fff4dc;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="650" y="690" width="520" height="409" />
+        </mxCell>
+        <mxCell id="rel0" edge="1" parent="1" source="Orders" target="OrderItems" value="1 : 0..*" style="endArrow=none;startArrow=none;edgeStyle=none;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1210.0" y="300.5" />
+              <mxPoint x="1210.0" y="260.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel1" edge="1" parent="1" source="Books" target="OrderItems" value="1 : 0..*" style="endArrow=none;startArrow=none;edgeStyle=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="610.0" y="327.5" />
+              <mxPoint x="610.0" y="260.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note0" value="Все поля NOT NULL, кроме помеченных NULL. Время UTC; суммы — целые рубли. Жёлтые таблицы — технические." style="text;align=left;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="1228" width="1740" height="30" />
+        </mxCell>
+        <mxCell id="note1" value="CHECK, индексы и правила транзакций: 06-database-design.md и 07-data-dictionary.md. EXT не является межбазовым FK." style="text;align=left;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="1261" width="1740" height="30" />
+        </mxCell>
+        <mxCell id="note2" value="Физически Order → Items: 1 : 0..*. Успешный заказ содержит хотя бы одну позицию — правило транзакции." style="text;align=left;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="1294" width="1740" height="30" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="CommunityDb" id="CommunityDb">
+    <mxGraphModel page="1" pageWidth="1840" pageHeight="1350" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="BooksWebsite · CommunityDb · SQL Server" style="text;align=left;fontSize=25;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="25" width="1700" height="40" />
+        </mxCell>
+        <mxCell id="legend" value="PK — ключ; FK — связь внутри БД; EXT — внешняя ссылка без FK; NULL — необязательное поле" style="text;align=left;fontSize=19;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="73" width="1700" height="35" />
+        </mxCell>
+        <mxCell id="BookStates" value="BookStates&#10;BookId : int  [PK EXT]&#10;IsDeleted : bit" style="whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=12;fontSize=17;fillColor=#fff4dc;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="150" width="520" height="112" />
+        </mxCell>
+        <mxCell id="Comments" value="Comments&#10;Id : int  [PK IDENTITY]&#10;BookId : int  [FK EXT]&#10;UserId : int  [EXT]&#10;Author : nvarchar(64)&#10;Text : nvarchar(1000)&#10;Rating : tinyint&#10;CreatedAt : datetime2(3)&#10;Version : bigint&#10;UQ: BookId, UserId" style="whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=12;fontSize=17;fillColor=#eaf2ff;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="650" y="150" width="520" height="301" />
+        </mxCell>
+        <mxCell id="CommentVotes" value="CommentVotes&#10;Id : int  [PK IDENTITY]&#10;CommentId : int  [FK]&#10;UserId : int  [EXT]&#10;Value : smallint&#10;CreatedAt : datetime2(3)&#10;UQ: CommentId, UserId" style="whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=12;fontSize=17;fillColor=#eaf2ff;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1250" y="150" width="520" height="220" />
+        </mxCell>
+        <mxCell id="CommentReports" value="CommentReports&#10;Id : int  [PK IDENTITY]&#10;CommentId : int  [FK]&#10;UserId : int  [EXT]&#10;Status : varchar(16)&#10;CreatedAt : datetime2(3)&#10;UQ: CommentId, UserId" style="whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=12;fontSize=17;fillColor=#eaf2ff;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1250" y="540" width="520" height="220" />
+        </mxCell>
+        <mxCell id="FavoriteBooks" value="FavoriteBooks&#10;Id : int  [PK IDENTITY]&#10;BookId : int  [FK EXT]&#10;UserId : int  [EXT]&#10;CreatedAt : datetime2(3)&#10;UQ: UserId, BookId" style="whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=12;fontSize=17;fillColor=#eaf2ff;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="530" width="520" height="193" />
+        </mxCell>
+        <mxCell id="OutboxMessages" value="OutboxMessages&#10;EventId : uniqueidentifier  [PK]&#10;EventType : varchar(64)&#10;SchemaVersion : int&#10;EntityId : int&#10;ActorUserId : int  [NULL EXT]&#10;OccurredAt : datetime2(3)&#10;PayloadJson : nvarchar(max)&#10;TraceParent : varchar(55)  [NULL]&#10;TraceState : varchar(512)  [NULL]&#10;PublishedAt : datetime2(3)  [NULL]&#10;Attempts : int&#10;NextAttemptAt : datetime2(3)&#10;LastErrorCode : varchar(64)  [NULL]" style="whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=12;fontSize=17;fillColor=#fff4dc;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="650" y="620" width="520" height="409" />
+        </mxCell>
+        <mxCell id="ProcessedMessages" value="ProcessedMessages&#10;EventId : uniqueidentifier  [PK]&#10;EventType : varchar(64)&#10;ActorUserId : int  [NULL EXT]&#10;ProcessedAt : datetime2(3)" style="whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=12;fontSize=17;fillColor=#fff4dc;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1250" y="950" width="520" height="166" />
+        </mxCell>
+        <mxCell id="rel0" edge="1" parent="1" source="BookStates" target="Comments" value="1 : 0..*" style="endArrow=none;startArrow=none;edgeStyle=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="610.0" y="206.0" />
+              <mxPoint x="610.0" y="300.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel1" edge="1" parent="1" source="BookStates" target="FavoriteBooks" value="1 : 0..*" style="endArrow=none;startArrow=none;edgeStyle=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel2" edge="1" parent="1" source="Comments" target="CommentVotes" value="1 : 0..*" style="endArrow=none;startArrow=none;edgeStyle=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1210.0" y="300.5" />
+              <mxPoint x="1210.0" y="260.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel3" edge="1" parent="1" source="Comments" target="CommentReports" value="1 : 0..*" style="endArrow=none;startArrow=none;edgeStyle=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1210.0" y="300.5" />
+              <mxPoint x="1210.0" y="650.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note0" value="Все поля NOT NULL, кроме помеченных NULL. Время UTC; суммы — целые рубли. Жёлтые таблицы — технические." style="text;align=left;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="1228" width="1740" height="30" />
+        </mxCell>
+        <mxCell id="note1" value="CHECK, индексы и правила транзакций: 06-database-design.md и 07-data-dictionary.md. EXT не является межбазовым FK." style="text;align=left;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="1261" width="1740" height="30" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="InfluxDB books_stats" id="InfluxDB-books_stats">
+    <mxGraphModel page="1" pageWidth="1680" pageHeight="1050" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" vertex="1" value="StatisticsService  /  InfluxDB OSS 2.x  /  bucket books_stats" style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=none;fontColor=#172f47;fontSize=28;spacing=9;strokeColor=none;align=left;fontStyle=1;">
+          <mxGeometry as="geometry" x="30" y="12" width="1610" height="58" />
+        </mxCell>
+        <mxCell id="intro" parent="1" vertex="1" value="Одна точка на событие. Ключ точки — измерение, тег event_id и исходное время события в UTC.&#10;Для всех измерений event_id — строка UUID, time — timestamp, actor_user_id — int64 при наличии.&#10;Бессрочное хранение для итогов за весь период. Доступ только у StatisticsService." style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#def4eb;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="40" y="92" width="1600" height="112" />
+        </mxCell>
+        <mxCell id="user_registered" parent="1" vertex="1" value="user_registered&#10;&#10;user_id  ·  int64&#10;&#10;Регистрация пользователя. Считать уникальные user_id&#10;за вычетом удалённых, независимо от порядка доставки." style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#e7f1ff;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="40" y="250" width="785" height="200" />
+        </mxCell>
+        <mxCell id="user_deleted" parent="1" vertex="1" value="user_deleted&#10;&#10;user_id  ·  int64&#10;&#10;Исключить из профиля и рейтинга.&#10;Поздняя регистрация не восстанавливает аккаунт." style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#e7f1ff;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="855" y="250" width="785" height="200" />
+        </mxCell>
+        <mxCell id="order_created" parent="1" vertex="1" value="order_created&#10;&#10;order_id, user_id  ·  int64&#10;total_price, books_count  ·  int64&#10;&#10;Один вклад на order_id. Выручка сохраняется,&#10;в том числе после удаления пользователя." style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#e7f1ff;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="40" y="485" width="785" height="200" />
+        </mxCell>
+        <mxCell id="review_changed" parent="1" vertex="1" value="review_changed&#10;&#10;comment_id, user_id, book_id  ·  int64&#10;rating, version  ·  int64     is_deleted  ·  bool&#10;&#10;Взять максимальную version для каждого comment_id.&#10;Только затем исключить удалённые отзывы." style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#e7f1ff;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="855" y="485" width="785" height="200" />
+        </mxCell>
+        <mxCell id="read" parent="1" vertex="1" value="Запись через HTTP /api/v2/write  ·  чтение через Flux /api/v2/query&#10;&#10;Повтор события использует тот же ключ точки и те же поля. Подтверждение RabbitMQ после успешной записи.&#10;Статус ищется по event_id и проверяется по actor_user_id. Отдельной таблицы ProcessedMessages здесь нет.&#10;Запросы берут всю историю. Подсчёт и объединение выполняет StatisticsService на учебном объёме.&#10;Имена, адреса, пароли и текст отзывов в InfluxDB не передаются." style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#fff1d6;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="40" y="745" width="1600" height="212" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="Redis" name="Redis cache">
+    <mxGraphModel page="1" pageWidth="1600" pageHeight="1000" grid="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" vertex="1" parent="1" value="Redis · кэш каталога StoreService&#10;&#10;Проектная структура ключа и значения · не отдельная бизнес-БД" style="whiteSpace=wrap;align=left;verticalAlign=top;spacing=20;fontSize=22;fillColor=#ffffff;strokeColor=#405574;">
+          <mxGeometry as="geometry" x="40" y="25" width="1520" height="115" />
+        </mxCell>
+        <mxCell id="key" vertex="1" parent="1" value="Ключ и жизненный цикл&#10;&#10;Ключ: store:catalog:base:v1&#10;Тип Redis: String; содержимое: JSON-массив&#10;Владелец: только StoreService&#10;TTL: 30 секунд&#10;Наполнение: чтение основных данных из StoreDb&#10;Сброс: после изменения каталога или заказа&#10;Нет ключа / сбой Redis: чтение из StoreDb&#10;Цены и остатки покупки проверяются в SQL" style="whiteSpace=wrap;align=left;verticalAlign=top;spacing=20;fontSize=22;fillColor=#fff0d9;strokeColor=#405574;">
+          <mxGeometry as="geometry" x="40" y="190" width="710" height="400" />
+        </mxCell>
+        <mxCell id="value" vertex="1" parent="1" value="Один элемент JSON · BookBaseResponse&#10;&#10;Id: integer · Title: string · Author: string&#10;Price: integer (целые рубли) · Stock: integer&#10;Description: string · ImageUrl: string&#10;CreatedAt: string (дата и время UTC)&#10;IsHidden: boolean · IsDeleted: boolean&#10;RowVersion: string (Base64 для byte[])&#10;Значение ключа: [элемент, элемент, ...]&#10;PK, FK и SQL-таблиц в этом кэше нет" style="whiteSpace=wrap;align=left;verticalAlign=top;spacing=20;fontSize=22;fillColor=#e7f1ff;strokeColor=#405574;">
+          <mxGeometry as="geometry" x="850" y="190" width="710" height="400" />
+        </mxCell>
+        <mxCell id="value-link" edge="1" parent="1" source="key" target="value" style="endArrow=open;endFill=0;exitX=1;exitY=0.45;entryX=0;entryY=0.45;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="limits" vertex="1" parent="1" value="Границы кэширования&#10;&#10;Сохраняются основные данные доступных книг; оценки и отзывы приходят отдельно из Community.&#10;Заказы, адреса доставки, пароли и токены в этот ключ не записываются.&#10;SoldCount и социальные показатели не входят в BookBaseResponse и не хранятся в этом ключе.&#10;При гонке обновления карточка может кратко устареть; покупка всегда проверяет текущие данные SQL.&#10;Redis уже есть в исходном проекте. Дополнительное решение на оценку 5 — полная наблюдаемость." style="whiteSpace=wrap;align=left;verticalAlign=top;spacing=20;fontSize=22;fillColor=#f1f5f9;strokeColor=#405574;">
+          <mxGeometry as="geometry" x="40" y="650" width="1520" height="265" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

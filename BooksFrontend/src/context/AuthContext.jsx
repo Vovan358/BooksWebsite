@@ -1,3 +1,4 @@
+import { backend } from "../backend";
 import { createContext, useContext, useEffect, useState } from "react";
 
 const AuthContext = createContext();
@@ -44,14 +45,14 @@ export function AuthProvider({ children }) {
     setToken(newToken);
     setUser(username);
 
-    await fetch("https://localhost:7149/api/auth/cookie", {
+    await fetch(`${backend}/api/auth/cookie`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify(username),
     });
 
-    await fetch("https://localhost:7149/api/auth/session", {
+    await fetch(`${backend}/api/auth/session`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -61,7 +62,7 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      await fetch("https://localhost:7149/api/auth/logout", {
+      await fetch(`${backend}/api/auth/logout`, {
         method: "POST",
         credentials: "include",
       });

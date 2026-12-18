@@ -1,0 +1,1432 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "StatisticsService — проект API",
+    "description": "TASK 2.4. Только контракты, все операции возвращают 501 DESIGN_ONLY. Локальный HTTP служит просмотру; внешний API проходит через Nginx по HTTPS. Внутренние методы доступны только в сети сервисов. Схемы EventEnvelope относятся к RabbitMQ, не к HTTP-эндпоинтам. User = аутентифицированный User или Admin; Optional = гость либо JWT; Admin = только администратор; Service = разрешённый служебный клиент.",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5184",
+      "description": "Локальный стенд контрактов"
+    }
+  ],
+  "paths": {
+    "/api/v1/admin/statistics": {
+      "get": {
+        "tags": [
+          "AdminStatistics"
+        ],
+        "summary": "Сводка магазина",
+        "description": "**Проектный доступ: Admin.** Все операции этого стенда возвращают 501; успешные ответы ниже описывают будущую реализацию.\n\nЧисло пользователей, заказов, книг, отзывов, выручка и средняя всех активных оценок. Нет отзывов: средняя 0. Только локальные факты, показатели могут отставать до обработки события.",
+        "operationId": "AdminStatisticsController_Dashboard",
+        "responses": {
+          "200": {
+            "description": "Успешный результат",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR — неверные входные данные",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED / INVALID_CREDENTIALS — отсутствует или недействительна авторизация",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / PRIVATE_SECTION / OWN_REVIEW_ACTION — недостаточно прав",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR — непредвиденная ошибка, подробности только в безопасных логах",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE — необходимая зависимость недоступна",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "DESIGN_ONLY — контракт показан, бизнес-операция не реализована",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/statistics/events/{eventId}": {
+      "get": {
+        "tags": [
+          "EventStatus"
+        ],
+        "summary": "Проверить обработку своего события",
+        "description": "**Проектный доступ: User.** Все операции этого стенда возвращают 501; успешные ответы ниже описывают будущую реализацию.\n\nНепустой UUID. Для обработанного события инициатора/Admin Processed=true. Для неизвестного, ещё не обработанного и недоступного чужого события одинаковый 200 Processed=false. Принимаются EventId UserRegistered, OrderCreated, ReviewChanged, не BookDeleted. Опрос до 30 секунд с интервалом 500 мс, затем сообщение об отставании и периодическое чтение 5 секунд только видимой вкладки; это не задержка операции.",
+        "operationId": "EventStatusController_Get",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "description": "Непустой UUID события, принадлежащего инициатору; чужие/неизвестные дают одинаковый Processed=false.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный результат",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventStatusResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventStatusResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR — неверные входные данные",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED / INVALID_CREDENTIALS — отсутствует или недействительна авторизация",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR — непредвиденная ошибка, подробности только в безопасных логах",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE — необходимая зависимость недоступна",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "DESIGN_ONLY — контракт показан, бизнес-операция не реализована",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/leaderboard": {
+      "get": {
+        "tags": [
+          "Leaderboard"
+        ],
+        "summary": "Рейтинг покупателей",
+        "description": "**Проектный доступ: Optional.** Все операции этого стенда возвращают 501; успешные ответы ниже описывают будущую реализацию.\n\nSortBy: booksBought (default), moneySpent, commentsLeft; только descending=true. Показатели > 0, затем текущее Username по возрастанию, затем UserId. Rank — последовательный номер в полном рейтинге до поиска/пагинации. Search по имени. Без JWT CurrentUserRanks=null; нулевой показатель даёт null для места. PageSize 1–100.",
+        "operationId": "LeaderboardController_Get",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "maxLength": 32,
+              "enum": [
+                "booksBought",
+                "moneySpent",
+                "commentsLeft"
+              ],
+              "type": "string",
+              "default": "booksBought"
+            }
+          },
+          {
+            "name": "descending",
+            "in": "query",
+            "schema": {
+              "enum": [
+                true
+              ],
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный результат",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR — неверные входные данные",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED / INVALID_CREDENTIALS — отсутствует или недействительна авторизация",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR — непредвиденная ошибка, подробности только в безопасных логах",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE — необходимая зависимость недоступна",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "DESIGN_ONLY — контракт показан, бизнес-операция не реализована",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          },
+          { }
+        ]
+      }
+    },
+    "/api/v1/statistics/mine": {
+      "get": {
+        "tags": [
+          "UserStatistics"
+        ],
+        "summary": "Свои показатели",
+        "description": "**Проектный доступ: User.** Все операции этого стенда возвращают 501; успешные ответы ниже описывают будущую реализацию.\n\nПри отсутствии фактов показатели 0.",
+        "operationId": "UserStatisticsController_Mine",
+        "responses": {
+          "200": {
+            "description": "Успешный результат",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserStatisticsResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserStatisticsResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserStatisticsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR — неверные входные данные",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED / INVALID_CREDENTIALS — отсутствует или недействительна авторизация",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR — непредвиденная ошибка, подробности только в безопасных логах",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE — необходимая зависимость недоступна",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "DESIGN_ONLY — контракт показан, бизнес-операция не реализована",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/users/{userId}/statistics": {
+      "get": {
+        "tags": [
+          "UserStatistics"
+        ],
+        "summary": "Разрешённая статистика пользователя",
+        "description": "**Проектный доступ: Optional.** Все операции этого стенда возвращают 501; успешные ответы ниже описывают будущую реализацию.\n\nВладелец/Admin обходят ShowStats; остальные, включая гостя, только при открытом флаге. Нет пользователя: 404; закрыто:403; сбой Identity:503. Удалённый профиль недоступен по этому маршруту даже Admin (404). Администратор видит сохранённые заказы через общий список заказов.",
+        "operationId": "UserStatisticsController_ForUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный результат",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserStatisticsResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserStatisticsResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserStatisticsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR — неверные входные данные",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED / INVALID_CREDENTIALS — отсутствует или недействительна авторизация",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / PRIVATE_SECTION / OWN_REVIEW_ACTION — недостаточно прав",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND / USER_NOT_FOUND / BOOK_NOT_FOUND / REVIEW_NOT_FOUND — объект недоступен или отсутствует",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR — непредвиденная ошибка, подробности только в безопасных логах",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE — необходимая зависимость недоступна",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "DESIGN_ONLY — контракт показан, бизнес-операция не реализована",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          },
+          { }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "required": [
+          "code",
+          "message",
+          "traceId"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "nullable": true
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DashboardResponse": {
+        "required": [
+          "averageBookRating",
+          "booksBought",
+          "commentsCount",
+          "ordersCount",
+          "revenue",
+          "usersCount"
+        ],
+        "type": "object",
+        "properties": {
+          "revenue": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ordersCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "usersCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "commentsCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "booksBought": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "averageBookRating": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EventStatusResponse": {
+        "required": [
+          "eventId",
+          "processed"
+        ],
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "processed": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LeaderboardResponse": {
+        "required": [
+          "rows",
+          "sortBy"
+        ],
+        "type": "object",
+        "properties": {
+          "rows": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeaderboardRowPage"
+              }
+            ]
+          },
+          "currentUserRanks": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserRanks"
+              }
+            ],
+            "nullable": true
+          },
+          "sortBy": {
+            "maxLength": 32,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LeaderboardRow": {
+        "required": [
+          "booksBought",
+          "commentsLeft",
+          "moneySpent",
+          "rank",
+          "userId",
+          "username"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "username": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "booksBought": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "moneySpent": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "commentsLeft": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LeaderboardRowPage": {
+        "required": [
+          "items",
+          "pageNumber",
+          "pageSize",
+          "totalItems"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaderboardRow"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrderCreated": {
+        "required": [
+          "booksCount",
+          "orderedAt",
+          "orderId",
+          "totalPrice",
+          "userId"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "orderedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totalPrice": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "booksCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrderCreatedEventEnvelope": {
+        "required": [
+          "entityId",
+          "eventId",
+          "eventType",
+          "occurredAt",
+          "payload",
+          "schemaVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "entityId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "actorUserId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderCreated"
+              }
+            ]
+          },
+          "traceParent": {
+            "type": "string",
+            "nullable": true
+          },
+          "traceState": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProfileAccessResponse": {
+        "required": [
+          "exists",
+          "showFavorites",
+          "showOrderHistory",
+          "showStats"
+        ],
+        "type": "object",
+        "properties": {
+          "exists": {
+            "type": "boolean"
+          },
+          "showFavorites": {
+            "type": "boolean"
+          },
+          "showOrderHistory": {
+            "type": "boolean"
+          },
+          "showStats": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReviewChanged": {
+        "required": [
+          "bookId",
+          "commentId",
+          "isDeleted",
+          "occurredAt",
+          "rating",
+          "userId",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "commentId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bookId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rating": {
+            "maximum": 10,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "isDeleted": {
+            "type": "boolean"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReviewChangedEventEnvelope": {
+        "required": [
+          "entityId",
+          "eventId",
+          "eventType",
+          "occurredAt",
+          "payload",
+          "schemaVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "entityId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "actorUserId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewChanged"
+              }
+            ]
+          },
+          "traceParent": {
+            "type": "string",
+            "nullable": true
+          },
+          "traceState": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserDeleted": {
+        "required": [
+          "deletedAt",
+          "userId"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "deletedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserDeletedEventEnvelope": {
+        "required": [
+          "entityId",
+          "eventId",
+          "eventType",
+          "occurredAt",
+          "payload",
+          "schemaVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "entityId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "actorUserId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserDeleted"
+              }
+            ]
+          },
+          "traceParent": {
+            "type": "string",
+            "nullable": true
+          },
+          "traceState": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserRanks": {
+        "type": "object",
+        "properties": {
+          "booksBoughtRank": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "moneySpentRank": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "commentsLeftRank": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserRegistered": {
+        "required": [
+          "registeredAt",
+          "userId"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "registeredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserRegisteredEventEnvelope": {
+        "required": [
+          "entityId",
+          "eventId",
+          "eventType",
+          "occurredAt",
+          "payload",
+          "schemaVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "entityId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "actorUserId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserRegistered"
+              }
+            ]
+          },
+          "traceParent": {
+            "type": "string",
+            "nullable": true
+          },
+          "traceState": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserStatisticsResponse": {
+        "required": [
+          "booksBought",
+          "commentsLeft",
+          "moneySpent",
+          "ordersCount",
+          "userId"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ordersCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "booksBought": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "moneySpent": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "commentsLeft": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserSummary": {
+        "required": [
+          "createdAt",
+          "role",
+          "userId",
+          "username"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "username": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "User",
+              "Admin"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "Проектный JWT с sub/role/iss/aud/exp. Стенд не проверяет токен и не выдаёт реальные данные.",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "ServiceKey": {
+        "type": "apiKey",
+        "description": "Секрет разрешённого сервиса из окружения; не пользовательский JWT. На стенде секрет не требуется и не проверяется.",
+        "name": "X-Service-Key",
+        "in": "header"
+      }
+    }
+  }
+}

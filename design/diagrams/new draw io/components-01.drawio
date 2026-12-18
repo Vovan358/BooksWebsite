@@ -1,0 +1,142 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="01 System" id="01-System">
+    <mxGraphModel page="1" pageWidth="1680" pageHeight="1050" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" vertex="1" value="BooksWebsite  /  Компоненты системы" style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=none;fontColor=#172f47;fontSize=28;spacing=9;strokeColor=none;align=left;fontStyle=1;">
+          <mxGeometry as="geometry" x="30" y="12" width="1610" height="58" />
+        </mxCell>
+        <mxCell id="client" parent="1" vertex="1" value="Браузер  ·  React" style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#f1f5f9;fontColor=#172f47;fontSize=22;spacing=9;">
+          <mxGeometry as="geometry" x="595" y="85" width="490" height="68" />
+        </mxCell>
+        <mxCell id="gateway" parent="1" vertex="1" value="Nginx  ·  API Gateway  ·  единая точка входа&#10;HTTPS снаружи  /  HTTP внутри сети  /  только разрешённые маршруты /api/v1" style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#def4eb;fontColor=#172f47;fontSize=21;spacing=9;">
+          <mxGeometry as="geometry" x="220" y="224" width="1240" height="94" />
+        </mxCell>
+        <mxCell id="edge5" edge="1" parent="1" source="client" target="gateway" value="HTTPS  ·  JSON" style="edgeStyle=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#3f6286;endArrow=open;endFill=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Identity" parent="1" vertex="1" value="IdentityService&#10;Профили, вход и удаление User" style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#e7f1ff;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="40" y="414" width="370" height="104" />
+        </mxCell>
+        <mxCell id="edge7" edge="1" parent="1" source="gateway" target="Identity" value="H1  ·  HTTP / JSON" style="edgeStyle=none;exitX=0.004032258064516129;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#3f6286;endArrow=open;endFill=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IdentityDb" parent="1" vertex="1" value="IdentityDb&#10;SQL Server" style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#fff1d6;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="40" y="610" width="370" height="88" />
+        </mxCell>
+        <mxCell id="edge9" edge="1" parent="1" source="Identity" target="IdentityDb" value="SQL / TCP" style="edgeStyle=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#3f6286;endArrow=open;endFill=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Store" parent="1" vertex="1" value="StoreService&#10;Книги, остатки и заказы" style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#e7f1ff;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="450" y="414" width="370" height="104" />
+        </mxCell>
+        <mxCell id="edge11" edge="1" parent="1" source="gateway" target="Store" value="H2  ·  HTTP / JSON" style="edgeStyle=none;exitX=0.3346774193548387;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#3f6286;endArrow=open;endFill=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="StoreDb" parent="1" vertex="1" value="StoreDb&#10;SQL Server" style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#fff1d6;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="450" y="610" width="370" height="88" />
+        </mxCell>
+        <mxCell id="edge13" edge="1" parent="1" source="Store" target="StoreDb" value="SQL / TCP" style="edgeStyle=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#3f6286;endArrow=open;endFill=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Community" parent="1" vertex="1" value="CommunityService&#10;Отзывы, жалобы и избранное" style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#e7f1ff;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="860" y="414" width="370" height="104" />
+        </mxCell>
+        <mxCell id="edge15" edge="1" parent="1" source="gateway" target="Community" value="H3  ·  HTTP / JSON" style="edgeStyle=none;exitX=0.6653225806451613;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#3f6286;endArrow=open;endFill=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="CommunityDb" parent="1" vertex="1" value="CommunityDb&#10;SQL Server" style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#fff1d6;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="860" y="610" width="370" height="88" />
+        </mxCell>
+        <mxCell id="edge17" edge="1" parent="1" source="Community" target="CommunityDb" value="SQL / TCP" style="edgeStyle=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#3f6286;endArrow=open;endFill=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Statistics" parent="1" vertex="1" value="StatisticsService&#10;Сводка и рейтинги" style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#e7f1ff;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="1270" y="414" width="370" height="104" />
+        </mxCell>
+        <mxCell id="edge19" edge="1" parent="1" source="gateway" target="Statistics" value="H4  ·  HTTP / JSON" style="edgeStyle=none;exitX=0.9959677419354839;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#3f6286;endArrow=open;endFill=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="StatisticsDb" parent="1" vertex="1" value="InfluxDB OSS 2.x  ·  NoSQL&#10;Bucket books_stats" style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#fff1d6;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="1270" y="610" width="370" height="88" />
+        </mxCell>
+        <mxCell id="edge21" edge="1" parent="1" source="Statistics" target="StatisticsDb" value="HTTP  ·  запись и Flux" style="edgeStyle=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#3f6286;endArrow=open;endFill=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cache" parent="1" vertex="1" value="Redis  ·  кэш каталога" style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#eee8fb;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="450" y="776" width="370" height="76" />
+        </mxCell>
+        <mxCell id="edge23" edge="1" parent="1" source="Store" target="cache" value="RESP" style="edgeStyle=none;exitX=0;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=2;strokeColor=#3f6286;endArrow=open;endFill=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="435" y="466" />
+              <mxPoint x="435" y="814" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mq" parent="1" vertex="1" value="RabbitMQ  ·  события E1–E5  ·  AMQP  /  см. лист 02" style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#fff1d6;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="860" y="776" width="780" height="76" />
+        </mxCell>
+        <mxCell id="edge25" edge="1" parent="1" source="Identity" target="mq" value="" style="edgeStyle=none;exitX=1;exitY=0.73;entryX=0.0641025641025641;entryY=0;strokeWidth=2;strokeColor=#ae6c20;endArrow=none;endFill=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="420" y="490" />
+              <mxPoint x="420" y="720" />
+              <mxPoint x="910" y="720" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge26" edge="1" parent="1" source="Store" target="mq" value="" style="edgeStyle=none;exitX=1;exitY=0.73;entryX=0.33974358974358976;entryY=0;strokeWidth=2;strokeColor=#ae6c20;endArrow=none;endFill=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="830" y="490" />
+              <mxPoint x="830" y="732" />
+              <mxPoint x="1125" y="732" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge27" edge="1" parent="1" source="Community" target="mq" value="" style="edgeStyle=none;exitX=1;exitY=0.73;entryX=0.6153846153846154;entryY=0;strokeWidth=2;strokeColor=#ae6c20;endArrow=none;endFill=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1240" y="490" />
+              <mxPoint x="1240" y="744" />
+              <mxPoint x="1340" y="744" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge28" edge="1" parent="1" source="Statistics" target="mq" value="" style="edgeStyle=none;exitX=1;exitY=0.73;entryX=0.8910256410256411;entryY=0;strokeWidth=2;strokeColor=#ae6c20;endArrow=none;endFill=0;fontSize=16;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1650" y="490" />
+              <mxPoint x="1650" y="756" />
+              <mxPoint x="1555" y="756" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" parent="1" vertex="1" value="Линии к RabbitMQ показывают подключение. Направления событий указаны на схеме 02.&#10;Три базы SQL Server и один bucket InfluxDB. Каждый сервис работает только со своими данными.&#10;Nginx и RabbitMQ относятся к инфраструктуре. В системе четыре прикладных сервиса." style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#f1f5f9;fontColor=#172f47;fontSize=19;spacing=9;">
+          <mxGeometry as="geometry" x="40" y="884" width="1600" height="116" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

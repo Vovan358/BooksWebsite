@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Lenovo\\Documents\\Учёба\\4 сем\\ВПиД\\BooksWebsite\\BooksWebsite\\BooksBackend\\BooksBackend\\BooksBackend.csproj": {}
+    "C:\\Users\\Vovan358\\Documents\\Учёба\\5 сем\\КП\\BooksWebsiteVibe\\BooksWebsite\\BooksBackend\\BooksBackend\\BooksBackend.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Lenovo\\Documents\\Учёба\\4 сем\\ВПиД\\BooksWebsite\\BooksWebsite\\BooksBackend\\BooksBackend\\BooksBackend.csproj": {
+    "C:\\Users\\Vovan358\\Documents\\Учёба\\5 сем\\КП\\BooksWebsiteVibe\\BooksWebsite\\BooksBackend\\BooksBackend\\BooksBackend.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Lenovo\\Documents\\Учёба\\4 сем\\ВПиД\\BooksWebsite\\BooksWebsite\\BooksBackend\\BooksBackend\\BooksBackend.csproj",
+        "projectUniqueName": "C:\\Users\\Vovan358\\Documents\\Учёба\\5 сем\\КП\\BooksWebsiteVibe\\BooksWebsite\\BooksBackend\\BooksBackend\\BooksBackend.csproj",
         "projectName": "BooksBackend",
-        "projectPath": "C:\\Users\\Lenovo\\Documents\\Учёба\\4 сем\\ВПиД\\BooksWebsite\\BooksWebsite\\BooksBackend\\BooksBackend\\BooksBackend.csproj",
-        "packagesPath": "C:\\Users\\Lenovo\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Lenovo\\Documents\\Учёба\\4 сем\\ВПиД\\BooksWebsite\\BooksWebsite\\BooksBackend\\BooksBackend\\obj\\",
+        "projectPath": "C:\\Users\\Vovan358\\Documents\\Учёба\\5 сем\\КП\\BooksWebsiteVibe\\BooksWebsite\\BooksBackend\\BooksBackend\\BooksBackend.csproj",
+        "packagesPath": "C:\\Users\\Vovan358\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Vovan358\\Documents\\Учёба\\5 сем\\КП\\BooksWebsiteVibe\\BooksWebsite\\BooksBackend\\BooksBackend\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\Lenovo\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\Vovan358\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -120,7 +120,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.314/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.305/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

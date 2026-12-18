@@ -1,0 +1,774 @@
+[
+  {
+    "service": "IdentityService",
+    "controller": "AuthController",
+    "action": "Register",
+    "verb": "POST",
+    "path": "/api/v1/auth/register",
+    "access": "Public",
+    "success": 201,
+    "errors": [
+      400,
+      409,
+      500
+    ],
+    "summary": "Регистрация пользователя",
+    "notes": "Имя 1–64 символа после trim, пароль 8–128. Имя нормализуется invariant uppercase; роль только User. USERNAME_TAKEN при конфликте. Возвращает EventId регистрации; токен получается отдельным входом.",
+    "response": "RegistrationResponse"
+  },
+  {
+    "service": "IdentityService",
+    "controller": "AuthController",
+    "action": "Login",
+    "verb": "POST",
+    "path": "/api/v1/auth/login",
+    "access": "Public",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      500
+    ],
+    "summary": "Вход и получение JWT",
+    "notes": "Неверное имя или пароль: одинаковый INVALID_CREDENTIALS. Пароль 1–128; не нормализуется. JWT содержит sub, role, iss, aud, exp; время UTC.",
+    "response": "AuthResponse"
+  },
+  {
+    "service": "IdentityService",
+    "controller": "ProfileController",
+    "action": "GetMine",
+    "verb": "GET",
+    "path": "/api/v1/profile",
+    "access": "User",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      500
+    ],
+    "summary": "Свой полный профиль",
+    "notes": "",
+    "response": "PrivateProfileResponse"
+  },
+  {
+    "service": "IdentityService",
+    "controller": "ProfileController",
+    "action": "UpdateMine",
+    "verb": "PUT",
+    "path": "/api/v1/profile",
+    "access": "User",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      500
+    ],
+    "summary": "Сохранить свой профиль",
+    "notes": "Полная замена полей профиля. Email может быть пустым; непустой должен иметь формат email. Роль, имя и UserId не меняются. Лимиты строк соответствуют IdentityDb; изображения/data URL не более 2 MiB UTF-8.",
+    "response": "PrivateProfileResponse"
+  },
+  {
+    "service": "IdentityService",
+    "controller": "ProfileController",
+    "action": "GetPublic",
+    "verb": "GET",
+    "path": "/api/v1/users/{userId}/profile",
+    "access": "Public",
+    "success": 200,
+    "errors": [
+      400,
+      404,
+      500
+    ],
+    "summary": "Публичная часть профиля",
+    "notes": "Не содержит email и адресных полей даже для Admin; собственный полный профиль доступен через /profile.",
+    "response": "PublicProfileResponse"
+  },
+  {
+    "service": "IdentityService",
+    "controller": "AdminUsersController",
+    "action": "List",
+    "verb": "GET",
+    "path": "/api/v1/admin/users",
+    "access": "Admin",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      500
+    ],
+    "summary": "Список пользователей",
+    "notes": "SortBy: username (по умолчанию), createdAt. Search ищет по имени. PageNumber ≥ 1, PageSize 1–100, по умолчанию 20; второй порядок UserId.",
+    "response": "Page<UserSummary>"
+  },
+  {
+    "service": "IdentityService",
+    "controller": "InternalUsersController",
+    "action": "GetAccess",
+    "verb": "GET",
+    "path": "/internal/v1/users/{userId}/access",
+    "access": "Service",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      500
+    ],
+    "summary": "Существование и приватность пользователя",
+    "notes": "Нет пользователя: 200 с Exists=false и всеми флагами false. Разрешены служебные клиенты Store, Community, Statistics.",
+    "response": "ProfileAccessResponse"
+  },
+  {
+    "service": "IdentityService",
+    "controller": "InternalUsersController",
+    "action": "GetMany",
+    "verb": "GET",
+    "path": "/internal/v1/users",
+    "access": "Service",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      500
+    ],
+    "summary": "Имена пользователей по списку ID",
+    "notes": "ids передаётся повторяемым query-параметром, 1–200 положительных ID. Неизвестные ID пропускаются. Клиенты Store, Community, Statistics.",
+    "response": "UserSummary[]"
+  },
+  {
+    "service": "IdentityService",
+    "controller": "InternalUsersController",
+    "action": "SearchIds",
+    "verb": "GET",
+    "path": "/internal/v1/users/search",
+    "access": "Service",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      500
+    ],
+    "summary": "Найти ID по имени",
+    "notes": "search: 1–64 символа после trim; весь результат для небольшого учебного набора. Клиенты Store, Community, Statistics.",
+    "response": "int[]"
+  },
+  {
+    "service": "IdentityService",
+    "controller": "AdminUsersController",
+    "action": "Delete",
+    "verb": "DELETE",
+    "path": "/api/v1/admin/users/{userId}",
+    "access": "Admin",
+    "success": 204,
+    "errors": [
+      400,
+      401,
+      403,
+      404,
+      409,
+      500
+    ],
+    "summary": "Удалить учётную запись обычного пользователя",
+    "notes": "Admin удаляет User. Цель Admin защищена (409 PROTECTED_ACCOUNT). Неизвестный ID — 404. Повтор для удалённого User — 204. Профиль скрывается, вход закрывается, заказы с адресами и отзывы сохраняются без изменений. UserDeleted поступает в Statistics.",
+    "response": null
+  },
+  {
+    "service": "IdentityService",
+    "controller": "ProfileController",
+    "action": "DeleteMine",
+    "verb": "DELETE",
+    "path": "/api/v1/profile",
+    "access": "User",
+    "success": 204,
+    "errors": [
+      401,
+      409,
+      500
+    ],
+    "summary": "Удалить свой аккаунт",
+    "notes": "Без тела. ID берётся только из JWT. Обычный User удаляет только себя. Удаление Admin защищено (409 PROTECTED_ACCOUNT). Профиль скрывается, доступ прекращается, клиент удаляет токен. Заказы и отзывы сохраняются. Повтор со старым токеном — 401.",
+    "response": null
+  },
+  {
+    "service": "StoreService",
+    "controller": "BooksController",
+    "action": "GetAll",
+    "verb": "GET",
+    "path": "/api/v1/books",
+    "access": "Public",
+    "success": 200,
+    "errors": [
+      400,
+      500
+    ],
+    "summary": "Полный доступный каталог",
+    "notes": "Без скрытых/удалённых книг; поиск, фильтры, сортировка и пагинация выполняются в браузере. Нет отзывов: SocialAvailable=true, AverageRating=null, CommentsCount=0. Сбой Community: SocialAvailable=false, Social=null, ответ 200.",
+    "response": "BookResponse[]"
+  },
+  {
+    "service": "StoreService",
+    "controller": "BooksController",
+    "action": "Get",
+    "verb": "GET",
+    "path": "/api/v1/books/{id}",
+    "access": "Public",
+    "success": 200,
+    "errors": [
+      400,
+      404,
+      500
+    ],
+    "summary": "Карточка доступной книги",
+    "notes": "Скрытая/удалённая/неизвестная книга: BOOK_NOT_FOUND. Сбой Community даёт 200 с SocialAvailable=false; SoldCount читается из StoreDb.",
+    "response": "BookResponse"
+  },
+  {
+    "service": "StoreService",
+    "controller": "OrdersController",
+    "action": "Create",
+    "verb": "POST",
+    "path": "/api/v1/orders",
+    "access": "User",
+    "success": 201,
+    "errors": [
+      400,
+      401,
+      409,
+      500,
+      503
+    ],
+    "summary": "Оформить заказ",
+    "notes": "1–100 позиций; BookId > 0, Quantity 1–100000. Повторные BookId объединяются с проверкой переполнения. Адрес 1–1000 символов после trim. Непустой UUID IdempotencyKey. Цены определяет сервер. Повтор того же ключа/содержимого: 200 с прежним заказом; другая нагрузка: IDEMPOTENCY_CONFLICT. Нет доступной книги/остатка: BOOK_UNAVAILABLE/INSUFFICIENT_STOCK; конкуренция: CONCURRENCY_CONFLICT (409). Брокер/Redis не отменяют сохранённый заказ.",
+    "response": "OrderResponse"
+  },
+  {
+    "service": "StoreService",
+    "controller": "OrdersController",
+    "action": "Mine",
+    "verb": "GET",
+    "path": "/api/v1/orders/mine",
+    "access": "User",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      500,
+      503
+    ],
+    "summary": "Свои заказы",
+    "notes": "С адресами; Date по убыванию, затем Id. Без серверной пагинации для учебного объёма.",
+    "response": "OrderResponse[]"
+  },
+  {
+    "service": "StoreService",
+    "controller": "OrdersController",
+    "action": "ForUser",
+    "verb": "GET",
+    "path": "/api/v1/users/{userId}/orders",
+    "access": "Optional",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      404,
+      500,
+      503
+    ],
+    "summary": "Разрешённая история пользователя",
+    "notes": "Владелец/Admin обходят флаг ShowOrderHistory и видят DeliveryAddress. Прочие получают историю только при открытом флаге, поле DeliveryAddress отсутствует в JSON. Закрыто: PRIVATE_SECTION; нет пользователя: USER_NOT_FOUND; сбой проверки: DEPENDENCY_UNAVAILABLE. Без токена допускается открытая история. Удалённый профиль недоступен по этому маршруту даже Admin (404). Администратор видит сохранённые заказы через общий список заказов.",
+    "response": "OrderResponse[]"
+  },
+  {
+    "service": "StoreService",
+    "controller": "AdminStoreController",
+    "action": "Books",
+    "verb": "GET",
+    "path": "/api/v1/admin/books",
+    "access": "Admin",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      500,
+      503
+    ],
+    "summary": "Каталог администратора",
+    "notes": "Включает скрытые, исключает логически удалённые. SortBy: title (default), price, stock, createdAt; Search по названию/автору. При сбое Community социальная часть недоступна, основные данные возвращаются.",
+    "response": "Page<BookResponse>"
+  },
+  {
+    "service": "StoreService",
+    "controller": "AdminStoreController",
+    "action": "Create",
+    "verb": "POST",
+    "path": "/api/v1/admin/books",
+    "access": "Admin",
+    "success": 201,
+    "errors": [
+      400,
+      401,
+      403,
+      500,
+      503
+    ],
+    "summary": "Добавить книгу",
+    "notes": "Title 1–300, Author 1–200; Price ≥ 0, Stock ≥ 0; Description до 1000; изображение до 2 MiB UTF-8. RowVersion должен отсутствовать/null. CSV-импорт остаётся последовательными запросами клиента.",
+    "response": "BookResponse"
+  },
+  {
+    "service": "StoreService",
+    "controller": "AdminStoreController",
+    "action": "Update",
+    "verb": "PUT",
+    "path": "/api/v1/admin/books/{id}",
+    "access": "Admin",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      404,
+      409,
+      500,
+      503
+    ],
+    "summary": "Изменить книгу",
+    "notes": "Полная замена полей BookUpsertRequest; RowVersion обязателен, 8 байтов в Base64. Устаревшая версия: CONCURRENCY_CONFLICT. Удалённая книга: BOOK_NOT_FOUND.",
+    "response": "BookResponse"
+  },
+  {
+    "service": "StoreService",
+    "controller": "AdminStoreController",
+    "action": "SetHidden",
+    "verb": "PATCH",
+    "path": "/api/v1/admin/books/{id}/visibility",
+    "access": "Admin",
+    "success": 204,
+    "errors": [
+      400,
+      401,
+      403,
+      404,
+      409,
+      500,
+      503
+    ],
+    "summary": "Скрыть или вернуть книгу в продажу",
+    "notes": "hidden — обязательный query bool, version — обязательный query Base64 из 8 байтов (URL-encoded). Удалённую книгу восстановить нельзя.",
+    "response": null
+  },
+  {
+    "service": "StoreService",
+    "controller": "AdminStoreController",
+    "action": "Delete",
+    "verb": "DELETE",
+    "path": "/api/v1/admin/books/{id}",
+    "access": "Admin",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      404,
+      409,
+      500,
+      503
+    ],
+    "summary": "Удалить допустимую книгу",
+    "notes": "version — обязательный query Base64 из 8 байтов. При наличии позиций заказов: BOOK_HAS_ORDERS (409), используйте скрытие. Возвращённый EventId относится к BookDeleted для Community, а не к статусу Statistics. Клиент перечитывает каталог; статистика после цепочки очистки обновляется обычным периодическим чтением.",
+    "response": "MutationReceipt"
+  },
+  {
+    "service": "StoreService",
+    "controller": "AdminStoreController",
+    "action": "Orders",
+    "verb": "GET",
+    "path": "/api/v1/admin/orders",
+    "access": "Admin",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      500,
+      503
+    ],
+    "summary": "Заказы всех пользователей",
+    "notes": "С адресами. SortBy: date (default descending), totalPrice; Search по имени через Identity. При сбое зависимого поиска: 503. PageSize 1–100.",
+    "response": "Page<OrderResponse>"
+  },
+  {
+    "service": "StoreService",
+    "controller": "InternalBooksController",
+    "action": "Lookup",
+    "verb": "GET",
+    "path": "/internal/v1/books",
+    "access": "Service",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      500
+    ],
+    "summary": "Основные данные книг",
+    "notes": "Клиент Community. ids: 1–200 положительных значений. Возвращает существующие, включая скрытые и отметки удаления; неизвестные пропускаются. Читает только StoreDb, Community не вызывает.",
+    "response": "BookBaseResponse[]"
+  },
+  {
+    "service": "CommunityService",
+    "controller": "ReviewsController",
+    "action": "ForBook",
+    "verb": "GET",
+    "path": "/api/v1/books/{bookId}/reviews",
+    "access": "Optional",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      404,
+      500,
+      503
+    ],
+    "summary": "Отзывы книги",
+    "notes": "Порядок CreatedAt descending, затем Id; без токена MyVote=0, IsReportedByMe=false. Пустой список означает отсутствие отзывов. Недоступность Store при проверке книги: 503, удалённая книга: 404. ReportsCount — число жалоб, их авторы не раскрываются.",
+    "response": "ReviewResponse[]"
+  },
+  {
+    "service": "CommunityService",
+    "controller": "ReviewsController",
+    "action": "Create",
+    "verb": "POST",
+    "path": "/api/v1/reviews",
+    "access": "User",
+    "success": 201,
+    "errors": [
+      400,
+      401,
+      404,
+      409,
+      500,
+      503
+    ],
+    "summary": "Оставить отзыв",
+    "notes": "Rating обязателен 0–10; Text обязателен, может быть пустым, до 1000 символов. Один отзыв пользователя на книгу; повтор: REVIEW_EXISTS. Книга проверяется в Store. Возвращает StatisticsEventId для проверки обработки.",
+    "response": "ReviewMutationResponse"
+  },
+  {
+    "service": "CommunityService",
+    "controller": "ReviewsController",
+    "action": "Vote",
+    "verb": "POST",
+    "path": "/api/v1/reviews/{id}/vote",
+    "access": "User",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      404,
+      409,
+      500,
+      503
+    ],
+    "summary": "Проголосовать за отзыв",
+    "notes": "Value только -1 или 1. Повтор текущего голоса снимает голос, противоположный меняет. За собственный отзыв нельзя: OWN_REVIEW_ACTION. Команда переключающая, автоматический сетевой повтор запрещён.",
+    "response": "ReviewResponse"
+  },
+  {
+    "service": "CommunityService",
+    "controller": "ReviewsController",
+    "action": "Report",
+    "verb": "POST",
+    "path": "/api/v1/reviews/{id}/report",
+    "access": "User",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      404,
+      409,
+      500,
+      503
+    ],
+    "summary": "Пожаловаться на отзыв",
+    "notes": "Без тела. На собственный отзыв нельзя. Повторная жалоба не создаёт дубль, возвращает текущее состояние.",
+    "response": "ReviewResponse"
+  },
+  {
+    "service": "CommunityService",
+    "controller": "ReviewsController",
+    "action": "Delete",
+    "verb": "DELETE",
+    "path": "/api/v1/reviews/{id}",
+    "access": "User",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      404,
+      409,
+      500,
+      503
+    ],
+    "summary": "Удалить свой отзыв",
+    "notes": "Владелец или Admin; остальные FORBIDDEN. EventIds содержит ReviewChanged для Statistics. Повторное удаление: 404.",
+    "response": "MutationReceipt"
+  },
+  {
+    "service": "CommunityService",
+    "controller": "FavoritesController",
+    "action": "Mine",
+    "verb": "GET",
+    "path": "/api/v1/favorites",
+    "access": "User",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      500,
+      503
+    ],
+    "summary": "Своё избранное",
+    "notes": "Сортировка AddedAt descending, затем Book.Id. Данные книг проверяются пакетно через Store, удалённые исключаются. Сбой Store: 503.",
+    "response": "FavoriteResponse[]"
+  },
+  {
+    "service": "CommunityService",
+    "controller": "FavoritesController",
+    "action": "ForUser",
+    "verb": "GET",
+    "path": "/api/v1/users/{userId}/favorites",
+    "access": "Optional",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      404,
+      500,
+      503
+    ],
+    "summary": "Разрешённое избранное пользователя",
+    "notes": "Владелец/Admin обходят ShowFavorites; остальные, включая гостя, только при открытом флаге. Закрыто: PRIVATE_SECTION. Сбой проверки прав или книги: DEPENDENCY_UNAVAILABLE. Удалённый профиль недоступен по этому маршруту даже Admin (404). Администратор видит сохранённые заказы через общий список заказов.",
+    "response": "FavoriteResponse[]"
+  },
+  {
+    "service": "CommunityService",
+    "controller": "FavoritesController",
+    "action": "Add",
+    "verb": "PUT",
+    "path": "/api/v1/favorites/{bookId}",
+    "access": "User",
+    "success": 204,
+    "errors": [
+      400,
+      401,
+      404,
+      409,
+      500,
+      503
+    ],
+    "summary": "Добавить книгу в избранное",
+    "notes": "Без тела. Повторное добавление: 204, дубликата нет. Книга должна существовать и не быть удалённой.",
+    "response": null
+  },
+  {
+    "service": "CommunityService",
+    "controller": "FavoritesController",
+    "action": "Remove",
+    "verb": "DELETE",
+    "path": "/api/v1/favorites/{bookId}",
+    "access": "User",
+    "success": 204,
+    "errors": [
+      400,
+      401,
+      500,
+      503
+    ],
+    "summary": "Убрать книгу из избранного",
+    "notes": "Повторное удаление также 204.",
+    "response": null
+  },
+  {
+    "service": "CommunityService",
+    "controller": "AdminReviewsController",
+    "action": "List",
+    "verb": "GET",
+    "path": "/api/v1/admin/reviews",
+    "access": "Admin",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      500,
+      503
+    ],
+    "summary": "Отзывы для модерации",
+    "notes": "onlyReported default false. SortBy: createdAt (default descending), rating, reportsCount. Search по тексту/автору; названия книг пакетно из Store; сбой зависимости 503.",
+    "response": "Page<AdminReviewResponse>"
+  },
+  {
+    "service": "CommunityService",
+    "controller": "AdminReviewsController",
+    "action": "Delete",
+    "verb": "DELETE",
+    "path": "/api/v1/admin/reviews/{id}",
+    "access": "Admin",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      404,
+      409,
+      500,
+      503
+    ],
+    "summary": "Удалить отзыв администратором",
+    "notes": "Возвращает EventIds событий ReviewChanged.",
+    "response": "MutationReceipt"
+  },
+  {
+    "service": "CommunityService",
+    "controller": "AdminReviewsController",
+    "action": "ClearBook",
+    "verb": "DELETE",
+    "path": "/api/v1/admin/books/{bookId}/reviews",
+    "access": "Admin",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      404,
+      409,
+      500,
+      503
+    ],
+    "summary": "Очистить отзывы книги",
+    "notes": "По событию ReviewChanged на удалённый отзыв. EventIds может быть пустым при отсутствии отзывов. Книга проверяется в Store; сбой 503.",
+    "response": "MutationReceipt"
+  },
+  {
+    "service": "CommunityService",
+    "controller": "InternalSocialController",
+    "action": "Get",
+    "verb": "GET",
+    "path": "/internal/v1/books/social-summary",
+    "access": "Service",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      500
+    ],
+    "summary": "Социальная сводка книг",
+    "notes": "Клиент Store. ids: 1–200 положительных значений. Один результат на каждый уникальный ID; при отсутствии данных счётчики 0, средняя null. Читает только CommunityDb; существование книги здесь не проверяется.",
+    "response": "BookSocialSummary[]"
+  },
+  {
+    "service": "StatisticsService",
+    "controller": "LeaderboardController",
+    "action": "Get",
+    "verb": "GET",
+    "path": "/api/v1/leaderboard",
+    "access": "Optional",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      500,
+      503
+    ],
+    "summary": "Рейтинг покупателей",
+    "notes": "SortBy: booksBought (default), moneySpent, commentsLeft; только descending=true. Показатели > 0, затем текущее Username по возрастанию, затем UserId. Rank — последовательный номер в полном рейтинге до поиска/пагинации. Search по имени. Без JWT CurrentUserRanks=null; нулевой показатель даёт null для места. PageSize 1–100.",
+    "response": "LeaderboardResponse"
+  },
+  {
+    "service": "StatisticsService",
+    "controller": "UserStatisticsController",
+    "action": "Mine",
+    "verb": "GET",
+    "path": "/api/v1/statistics/mine",
+    "access": "User",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      500,
+      503
+    ],
+    "summary": "Свои показатели",
+    "notes": "При отсутствии фактов показатели 0.",
+    "response": "UserStatisticsResponse"
+  },
+  {
+    "service": "StatisticsService",
+    "controller": "UserStatisticsController",
+    "action": "ForUser",
+    "verb": "GET",
+    "path": "/api/v1/users/{userId}/statistics",
+    "access": "Optional",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      404,
+      500,
+      503
+    ],
+    "summary": "Разрешённая статистика пользователя",
+    "notes": "Владелец/Admin обходят ShowStats; остальные, включая гостя, только при открытом флаге. Нет пользователя: 404; закрыто:403; сбой Identity:503. Удалённый профиль недоступен по этому маршруту даже Admin (404). Администратор видит сохранённые заказы через общий список заказов.",
+    "response": "UserStatisticsResponse"
+  },
+  {
+    "service": "StatisticsService",
+    "controller": "AdminStatisticsController",
+    "action": "Dashboard",
+    "verb": "GET",
+    "path": "/api/v1/admin/statistics",
+    "access": "Admin",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      403,
+      500,
+      503
+    ],
+    "summary": "Сводка магазина",
+    "notes": "Число пользователей, заказов, книг, отзывов, выручка и средняя всех активных оценок. Нет отзывов: средняя 0. Только локальные факты, показатели могут отставать до обработки события.",
+    "response": "DashboardResponse"
+  },
+  {
+    "service": "StatisticsService",
+    "controller": "EventStatusController",
+    "action": "Get",
+    "verb": "GET",
+    "path": "/api/v1/statistics/events/{eventId}",
+    "access": "User",
+    "success": 200,
+    "errors": [
+      400,
+      401,
+      500,
+      503
+    ],
+    "summary": "Проверить обработку своего события",
+    "notes": "Непустой UUID. Для обработанного события инициатора/Admin Processed=true. Для неизвестного, ещё не обработанного и недоступного чужого события одинаковый 200 Processed=false. Принимаются EventId UserRegistered, OrderCreated, ReviewChanged, не BookDeleted. Опрос до 30 секунд с интервалом 500 мс, затем сообщение об отставании и периодическое чтение 5 секунд только видимой вкладки; это не задержка операции.",
+    "response": "EventStatusResponse"
+  }
+]

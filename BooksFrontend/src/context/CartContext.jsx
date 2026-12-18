@@ -1,3 +1,4 @@
+import { getImageUrl } from "../utils/books";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 const CartContext = createContext(null);
@@ -20,7 +21,7 @@ function toCartItem(book, quantity) {
     price: book.price,
     quantity,
     stock: book.stock,
-    image: book.image || `https://localhost:7149${book.imageUrl}`,
+    image: book.image || getImageUrl(book),
   };
 }
 
@@ -109,7 +110,7 @@ export function CartProvider({ children }) {
             author: book.author,
             price: book.price,
             stock: book.stock,
-            image: book.image || `https://localhost:7149${book.imageUrl}`,
+            image: book.image || getImageUrl(book),
             quantity,
           };
 
