@@ -66,6 +66,7 @@ internal sealed class Orders(StoreDb db, Catalog catalog, Dependencies deps)
     }
     public async Task<Page<OrderResponse>> List(ListQuery q)
     {
+        Require(q.SortBy is "" or "date" or "itemsCount" or "totalPrice");
         var rows=Full;
         if(!string.IsNullOrWhiteSpace(q.Search))
         {

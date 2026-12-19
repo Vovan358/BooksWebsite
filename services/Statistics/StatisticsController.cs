@@ -6,8 +6,11 @@ public sealed class StatisticsController:ControllerBase
     private Facts Facts=>HttpContext.RequestServices.GetRequiredService<Facts>();
     private DirectoryClient Directory=>HttpContext.RequestServices.GetRequiredService<DirectoryClient>();
     [HttpGet("leaderboard")]
-    public async Task<LeaderboardResponse> Board([FromQuery]ListQuery q)=>
-        await new Totals(await Facts.Read()).Board(Directory,q,User.Identity?.IsAuthenticated==true?User.Actor():null);
+    public async Task<LeaderboardResponse> Board([FromQuery]ListQuery q)
+    {
+        Require(q.Descending && q.SortBy is "" or "booksBought" or "moneySpent" or "commentsLeft");
+        return await new Totals(await Facts.Read()).Board(Directory,q,User.Identity?.IsAuthenticated==true?User.Actor():null);
+    }
     [Authorize,HttpGet("statistics/mine")]
     public async Task<UserStatisticsResponse> Mine()=>new Totals(await Facts.Read()).User(User.Actor());
     [HttpGet("users/{userId}/statistics")]

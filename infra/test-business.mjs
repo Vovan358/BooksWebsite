@@ -7,10 +7,10 @@ import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const ca=fs.readFileSync('.local/tls/site.pem')
 const secret=fs.readFileSync('.env','utf8').match(/^BOOTSTRAP_ADMIN=(\w+)/m)[1]
-const call=(method,path,status,token,body)=>new Promise((resolve,reject)=>{
+const call=(method,path,status,token,body,contentType='application/json')=>new Promise((resolve,reject)=>{
   const raw=body?JSON.stringify(body):''
   const req=https.request('https://localhost:7543/api/v1/'+path,{ca,method,headers:{
-    ...(token?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json','Content-Length':Buffer.byteLength(raw)
+    ...(token?{Authorization:'Bearer '+token}:{}),'Content-Type':contentType,'Content-Length':Buffer.byteLength(raw)
   }},res=>{
     let text=''
     res.setEncoding('utf8')
@@ -20,7 +20,10 @@ const call=(method,path,status,token,body)=>new Promise((resolve,reject)=>{
         const data=text?JSON.parse(text):null
         if(status===null) return resolve(res.statusCode)
         assert.equal(res.statusCode,status,method+' '+path+' expected '+status+' got '+res.statusCode+' '+(data?.code??''))
-        if(status>=400) assert.ok(data.code && data.traceId && data.message)
+        if(status>=400) {
+          assert.match(res.headers['content-type'],/^application\/json/)
+          assert.ok(data.code && data.traceId && data.message)
+        }
         resolve(data)
       }catch(e){reject(e)}
     })
@@ -64,6 +67,15 @@ const user=await login(credentials)
 assert.equal((await get('profile',user)).role,'User')
 await get('admin/users',user,403)
 await get('admin/users',admin)
+await get('unknown',null,404)
+await get('books','invalid',401)
+await get('leaderboard?sortBy=unknown',null,400)
+await get('leaderboard?descending=false',null,400)
+await get('admin/reviews?sortBy=unknown',admin,400)
+await get('admin/orders?sortBy=unknown&search=qa',admin,400)
+await call('POST','auth/login',415,null,{},'text/plain')
+await call('POST','auth/login',413,null,{text:'x'.repeat(4194304)})
+console.log('PASS JSON errors and sorting')
 await call('DELETE','profile',409,admin)
 const profile={avatarUrl:'',description:'проверка',email:'test@example.com',country:'',city:'',street:'',house:'',apartment:'',pickupPoint:'',showFavorites:true,showStats:true,showOrderHistory:true}
 await get('users/'+userId+'/orders',null,403)

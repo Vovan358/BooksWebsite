@@ -9,6 +9,7 @@ for(const app of ['Identity','Store','Community','Statistics']){
   const dir='../services/'+app
   const routes=registry.filter(r=>r.service===service)
   const spec=JSON.parse(fs.readFileSync('.local/contracts/'+service+'.json'))
+  assert.doesNotMatch(JSON.stringify(spec.components.securitySchemes), /не проверя|проектный/i)
   const code=[]
   for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('Controller.cs'))){
     const source=fs.readFileSync(dir+'/'+file,'utf8')
@@ -27,6 +28,10 @@ for(const app of ['Identity','Store','Community','Statistics']){
       assert.ok(op.responses[status],service+' '+r.path+' '+status)
     }
     assert.ok(!op.responses['501'])
+    if (r.access!=='Service') {
+      for (const code of [401,502,503,504,...(op.requestBody?[413,415]:[])])
+        assert.ok(op.responses[code]?.content?.['application/json'], r.path+' '+code)
+    }
   }
   for(const [,key] of JSON.stringify(spec).matchAll(/"\$ref":"#\/components\/schemas\/([^"]+)"/g))
     assert.ok(spec.components.schemas[key],key)

@@ -150,7 +150,7 @@ services:
       - ./.local/routes.map:/etc/nginx/routes.map:ro
       - ./.local/tls:/tls:ro
       - ./.local/site:/site:ro
-      - ../BooksBackend/BooksBackend/wwwroot/images:/covers:ro
+      - ../BooksFrontend/covers:/covers:ro
     healthcheck:
       test: ["CMD", "nginx", "-t"]
       interval: 15s

@@ -60,6 +60,7 @@ internal static class Api
         });
         b.Services.AddAuthorization();
         b.Services.AddControllers().ConfigureApiBehaviorOptions(o=>{
+            o.SuppressMapClientErrors=true;
             o.InvalidModelStateResponseFactory=_=>new BadRequestObjectResult(Error("VALIDATION_ERROR","Проверьте поля запроса."));
         });
         b.Services.AddHttpClient("directory",c=>c.Timeout=TimeSpan.FromSeconds(3));
@@ -85,8 +86,8 @@ internal static class Api
                 if (ctx.Response.StatusCode>=400 && !ctx.Response.HasStarted && ctx.Response.ContentType==null)
                 {
                     int s=ctx.Response.StatusCode;
-                    await ctx.Response.WriteAsJsonAsync(Error(s switch {401=>"UNAUTHORIZED",403=>"FORBIDDEN",404=>"NOT_FOUND",_=>"REQUEST_ERROR"},
-                        s switch {401=>"Требуется вход.",403=>"Нет доступа.",404=>"Не найдено.",_=>"Запрос отклонён."}));
+                    await ctx.Response.WriteAsJsonAsync(Error(s switch {401=>"UNAUTHORIZED",403=>"FORBIDDEN",404=>"NOT_FOUND",415=>"UNSUPPORTED_MEDIA_TYPE",_=>"REQUEST_ERROR"},
+                        s switch {401=>"Требуется вход.",403=>"Нет доступа.",404=>"Не найдено.",415=>"Требуется тело запроса в формате JSON.",_=>"Запрос отклонён."}));
                 }
             }
             catch(Exception e) when (!ctx.Response.HasStarted)

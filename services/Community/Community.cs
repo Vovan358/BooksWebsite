@@ -124,15 +124,15 @@ internal sealed class Community(SocialDb db,DirectoryClient directory)
     }
     public async Task<Page<AdminReviewResponse>> List(ListQuery q,bool onlyReported,int actor)
     {
+        Func<Review,long> key=q.SortBy switch {
+            "" or "createdAt"=>x=>x.CreatedAt.Ticks,"rating"=>x=>x.Rating,"reportsCount"=>x=>x.Reports.Count,
+            _=>throw new Failure(400,"VALIDATION_ERROR","Недопустимая сортировка.")};
         var query=Full.AsNoTracking();
         if(onlyReported) query=query.Where(x=>x.Reports.Any());
         if(!string.IsNullOrWhiteSpace(q.Search)) query=query.Where(x=>x.Text.Contains(q.Search)||x.Author.Contains(q.Search));
         var rows=await query.ToListAsync();
         var books=await Books(rows.Select(x=>x.BookId));
         var people=await directory.People(rows.Select(x=>x.UserId));
-        Func<Review,long> key=q.SortBy switch {
-            "" or "createdAt"=>x=>x.CreatedAt.Ticks,"rating"=>x=>x.Rating,"reportsCount"=>x=>x.Reports.Count,
-            _=>throw new Failure(400,"VALIDATION_ERROR","Недопустимая сортировка.")};
         var sorted=q.Descending?rows.OrderByDescending(key):rows.OrderBy(key);
         return Slice(sorted.ThenBy(x=>x.Id).Where(x=>books.ContainsKey(x.BookId)).Select(x=>new AdminReviewResponse {
             Review=x.View(actor,people.GetValueOrDefault(x.UserId)?.ProfileAvailable==true),BookTitle=books[x.BookId].Title}),q);
