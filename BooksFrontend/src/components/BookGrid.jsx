@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { useCart } from "../context/CartContext";
-import { useFavorites } from "../context/FavoritesContext";
-import { useToast } from "../context/ToastContext";
+import { useCart } from "../context/useCart";
+import { useFavorites } from "../context/useFavorites";
+import { useToast } from "../context/useToast";
 import { getBookBadge, getImageUrl, getRatingClass } from "../utils/books";
 import { pluralRu } from "../utils/plural";
 
@@ -91,7 +91,7 @@ function BookGrid({ books, leaderSource = null }) {
                 <h3>{book.title}</h3>
                 <p className="muted">{book.author}</p>
                 <div className="book-meta">
-                  {(book.commentsNumber || 0) > 0 ? (
+                  {book.socialAvailable === false ? "Отзывы временно недоступны" : (book.commentsNumber || 0) > 0 ? (
                     <span>
                       <strong className={`rating-value ${getRatingClass(rating)}`}>
                         {rating.toFixed(1)}

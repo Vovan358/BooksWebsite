@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getBooks } from "../api/api";
 import BookGrid from "../components/BookGrid";
 import PageSkeleton from "../components/PageSkeleton";
-import { useFavorites } from "../context/FavoritesContext";
+import { useFavorites } from "../context/useFavorites";
 import { sortBooks } from "../utils/books";
 import { getRecentlyViewed, syncRecentlyViewed } from "../utils/recentlyViewed";
 

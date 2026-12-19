@@ -1,7 +1,6 @@
-import { backend } from "../backend";
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-const AuthContext = createContext();
+import { AuthContext } from "./useAuth";
 
 function clearStoredAuth() {
   localStorage.removeItem("token");
@@ -9,22 +8,13 @@ function clearStoredAuth() {
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
+  const [user, setUser] = useState(() => localStorage.getItem("token") ? localStorage.getItem("username") : null);
+  const [token, setToken] = useState(() => localStorage.getItem("token"));
   const [isAuthOpen, setAuthOpen] = useState(false);
 
   const openAuth = () => setAuthOpen(true);
   const closeAuth = () => setAuthOpen(false);
 
-  useEffect(() => {
-    const savedToken = localStorage.getItem("token");
-    const savedUser = localStorage.getItem("username");
-
-    if (savedToken && savedUser) {
-      setToken(savedToken);
-      setUser(savedUser);
-    }
-  }, []);
 
   useEffect(() => {
     const handleUnauthorized = () => {
@@ -45,32 +35,12 @@ export function AuthProvider({ children }) {
     setToken(newToken);
     setUser(username);
 
-    await fetch(`${backend}/api/auth/cookie`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(username),
-    });
-
-    await fetch(`${backend}/api/auth/session`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(username),
-    });
   };
 
   const logout = async () => {
-    try {
-      await fetch(`${backend}/api/auth/logout`, {
-        method: "POST",
-        credentials: "include",
-      });
-    } finally {
-      clearStoredAuth();
-      setToken(null);
-      setUser(null);
-    }
+    clearStoredAuth();
+    setToken(null);
+    setUser(null);
   };
 
   return (
@@ -80,8 +50,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  return useContext(AuthContext);
 }

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { loginRequest, registerRequest } from "../api/api";
-import { useAuth } from "../context/AuthContext";
-import { useToast } from "../context/ToastContext";
+import { useAuth } from "../context/useAuth";
+import { useToast } from "../context/useToast";
 
 function AuthForm({ variant = "modal", onSuccess, onCancel }) {
   const location = useLocation();
@@ -21,18 +21,16 @@ function AuthForm({ variant = "modal", onSuccess, onCancel }) {
     usernameRef.current?.focus();
   }, []);
 
-  useEffect(() => {
-    setError("");
-  }, [username, password, mode]);
+
 
   const validate = () => {
-    if (username.trim().length < 4) {
-      setError("Никнейм должен быть минимум 4 символа");
+    if (!username.trim() || username.trim().length > 64) {
+      setError("Введите имя длиной от 1 до 64 символов");
       return false;
     }
 
-    if (password.length < 6) {
-      setError("Пароль должен быть минимум 6 символов");
+    if (mode !== "login" && password.length < 8) {
+      setError("Пароль должен быть минимум 8 символов");
       return false;
     }
 
@@ -63,20 +61,12 @@ function AuthForm({ variant = "modal", onSuccess, onCancel }) {
         navigate(location.state?.from || "/", { replace: true });
       }
     } catch (err) {
-      const message = err.message.toLowerCase();
-
-      if (message.includes("exists")) {
-        setError("Пользователь уже существует");
-      } else if (message.includes("username") || message.includes("password")) {
-        setError("Неверный логин или пароль");
-      } else {
-        setError("Ошибка входа. Попробуйте снова");
-      }
+      setError(err.message || "Не удалось выполнить вход.");
     }
   };
 
   return (
-    <form className={`auth-form auth-form-${variant}`} onSubmit={handleSubmit}>
+    <form className={`auth-form auth-form-${variant}`} onSubmit={handleSubmit} onChange={() => setError("")}>
       <div>
         <h1>{mode === "login" ? "Вход в аккаунт" : "Регистрация"}</h1>
         <p className="page-subtitle">
@@ -138,7 +128,7 @@ function AuthForm({ variant = "modal", onSuccess, onCancel }) {
       <button
         className="btn btn-ghost"
         type="button"
-        onClick={() => setMode(mode === "login" ? "register" : "login")}
+        onClick={() => { setError(""); setMode(mode === "login" ? "register" : "login"); }}
       >
         {mode === "login" ? "Перейти к регистрации" : "Перейти ко входу"}
       </button>

@@ -1,0 +1,163 @@
+name: books-stage
+x-app: &app
+  image: books-stage-app:local
+  pull_policy: never
+  volumes:
+    - ./.local/contracts:/contracts:ro
+  healthcheck:
+    test: ["CMD-SHELL", "dotnet /apps/$$APP/$$APP.dll --probe"]
+    interval: 30s
+    start_interval: 4s
+    timeout: 10s
+    start_period: 60s
+    retries: 3
+  depends_on:
+    rabbit: {condition: service_healthy}
+    init: {condition: service_completed_successfully}
+services:
+  sql:
+    image: ${SQL_IMAGE}
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${SA}
+    volumes: [sql-data:/var/opt/mssql]
+    healthcheck:
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=$$MSSQL_SA_PASSWORD /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -Q 'SELECT 1' -b"]
+      interval: 5s
+      timeout: 5s
+      retries: 35
+  init:
+    image: ${SQL_IMAGE}
+    depends_on:
+      sql: {condition: service_healthy}
+    environment:
+      SQLCMDPASSWORD: ${SA}
+      BOOKS_IDENTITY: ${IDENTITY}
+      BOOKS_STORE: ${STORE}
+      BOOKS_COMMUNITY: ${COMMUNITY}
+    volumes: [./init.sql:/init.sql:ro]
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-S", "sql", "-U", "sa", "-C", "-b", "-i", "/init.sql"]
+  rabbit:
+    image: ${RABBIT_IMAGE}
+    hostname: rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: books
+      RABBITMQ_DEFAULT_PASS: ${BROKER}
+    volumes: [rabbit-data:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+  redis:
+    image: ${REDIS_IMAGE}
+    volumes: [cache:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+  influx:
+    image: ${INFLUX_IMAGE}
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: books
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASS}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN}
+      DOCKER_INFLUXDB_INIT_ORG: books
+      DOCKER_INFLUXDB_INIT_BUCKET: books_stats
+      DOCKER_INFLUXDB_INIT_RETENTION: 0s
+    volumes: [facts:/var/lib/influxdb2, influx-config:/etc/influxdb2]
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 10s
+      retries: 15
+  lgtm:
+    image: ${LGTM_IMAGE}
+    ports: ["127.0.0.1:3300:3000"]
+    volumes:
+      - telemetry:/data
+      - ./grafana/provider.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/books.yaml:ro
+      - ./grafana/books.json:/books/dashboard.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/ready"]
+      interval: 10s
+      retries: 20
+  identity:
+    <<: *app
+    volumes:
+      - ./.local/contracts:/contracts:ro
+      - ./.local/sign.pem:/jwt.pem:ro
+    command: ["dotnet", "/apps/Identity/Identity.dll"]
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4317
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
+      APP: Identity
+      BOOTSTRAP_ADMIN: ${BOOTSTRAP_ADMIN}
+      STORE_KEY: ${STORE_KEY}
+      COMMUNITY_KEY: ${COMMUNITY_KEY}
+      STATISTICS_KEY: ${STATISTICS_KEY}
+      BROKER_PASSWORD: ${BROKER}
+      DB_PASSWORD: ${IDENTITY}
+  store:
+    <<: *app
+    volumes:
+      - ./.local/contracts:/contracts:ro
+      - ./.local/verify.pem:/jwt.pem:ro
+    command: ["dotnet", "/apps/Store/Store.dll"]
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4317
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
+      APP: Store
+      STORE_KEY: ${STORE_KEY}
+      COMMUNITY_KEY: ${COMMUNITY_KEY}
+      BROKER_PASSWORD: ${BROKER}
+      DB_PASSWORD: ${STORE}
+  community:
+    <<: *app
+    volumes:
+      - ./.local/contracts:/contracts:ro
+      - ./.local/verify.pem:/jwt.pem:ro
+    command: ["dotnet", "/apps/Community/Community.dll"]
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4317
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
+      APP: Community
+      STORE_KEY: ${STORE_KEY}
+      COMMUNITY_KEY: ${COMMUNITY_KEY}
+      BROKER_PASSWORD: ${BROKER}
+      DB_PASSWORD: ${COMMUNITY}
+  statistics:
+    <<: *app
+    volumes:
+      - ./.local/contracts:/contracts:ro
+      - ./.local/verify.pem:/jwt.pem:ro
+    depends_on:
+      rabbit: {condition: service_healthy}
+      influx: {condition: service_healthy}
+    command: ["dotnet", "/apps/Statistics/Statistics.dll"]
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4317
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
+      APP: Statistics
+      STATISTICS_KEY: ${STATISTICS_KEY}
+      BROKER_PASSWORD: ${BROKER}
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+  gateway:
+    image: ${NGINX_IMAGE}
+    ports: ["127.0.0.1:${WEB_PORT:-7443}:443", "127.0.0.1:${DIAG_PORT:-7444}:8443"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./.local/routes.map:/etc/nginx/routes.map:ro
+      - ./.local/tls:/tls:ro
+      - ./.local/site:/site:ro
+      - ../BooksBackend/BooksBackend/wwwroot/images:/covers:ro
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 15s
+volumes:
+  sql-data:
+  rabbit-data:
+  cache:
+  facts:
+  influx-config:
+  telemetry:

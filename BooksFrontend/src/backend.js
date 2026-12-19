@@ -1,1 +1,1 @@
-export const backend = import.meta.env.DEV ? "/backend" : "https://localhost:7149";
+export const backend = "";

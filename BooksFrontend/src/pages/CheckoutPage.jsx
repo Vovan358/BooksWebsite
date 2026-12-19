@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createOrder, getBooks } from "../api/api";
-import { useAuth } from "../context/AuthContext";
-import { useCart } from "../context/CartContext";
-import { useProfile } from "../context/ProfileContext";
-import { useToast } from "../context/ToastContext";
+import { useAuth } from "../context/useAuth";
+import { useCart } from "../context/useCart";
+import { useProfile } from "../context/useProfile";
+import { useToast } from "../context/useToast";
 import { getCheckoutDeliveryAddress } from "../utils/delivery";
 import { PICKUP_POINTS } from "../utils/pickupPoints";
 
@@ -23,6 +23,7 @@ function CheckoutPage() {
   const { items, totalCount, totalPrice, clearCart, syncWithBooks } = useCart();
   const { profile } = useProfile();
   const { showToast } = useToast();
+  const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [successTotal, setSuccessTotal] = useState(0);
   const [syncNotice, setSyncNotice] = useState("");
@@ -96,7 +97,8 @@ function CheckoutPage() {
     }
 
     try {
-      await createOrder(
+      setSubmitting(true);
+      const created = await createOrder(
         items.map((item) => ({
           bookId: item.bookId,
           quantity: item.quantity,
@@ -105,12 +107,14 @@ function CheckoutPage() {
           deliveryAddress: getCheckoutDeliveryAddress(checkoutInfo, deliveryType),
         }
       );
-      setSuccessTotal(totalPrice);
+      setSuccessTotal(created.totalPrice);
       clearCart();
       setSuccess(true);
       showToast("Заказ оформлен!");
-    } catch {
-      showToast("Не удалось оформить заказ.", "error");
+    } catch (error) {
+      showToast(error.message || "Не удалось оформить заказ.", "error");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -306,7 +310,7 @@ function CheckoutPage() {
             {!user && (
               <p className="page-subtitle">Для оформления заказа нужно войти.</p>
             )}
-            <button className="btn btn-success" onClick={handleCheckout}>
+            <button className="btn btn-success" disabled={submitting} onClick={handleCheckout}>
               Оформить заказ!
             </button>
           </>

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Identity/Identity.csproj" />
+  <Project Path="Store/Store.csproj" />
+  <Project Path="Community/Community.csproj" />
+  <Project Path="Statistics/Statistics.csproj" />
+</Solution>

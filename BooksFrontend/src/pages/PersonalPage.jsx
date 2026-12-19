@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { getMyOrders, getMyStats } from "../api/api";
+import { deleteAccount, getMyOrders, getMyStats } from "../api/api";
 import BookGrid from "../components/BookGrid";
 import Pagination from "../components/Pagination";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import { useFavorites } from "../context/FavoritesContext";
-import { useProfile } from "../context/ProfileContext";
-import { useToast } from "../context/ToastContext";
+import { useAuth } from "../context/useAuth";
+import { useFavorites } from "../context/useFavorites";
+import { useProfile } from "../context/useProfile";
+import { useToast } from "../context/useToast";
 import { filterBooks, getImageUrl, paginate } from "../utils/books";
 import { formatRelativeDate } from "../utils/date";
 import { formatAddress } from "../utils/delivery";
@@ -137,14 +137,17 @@ function PersonalPage() {
     const load = async () => {
       const [ordersData, statsData] = await Promise.all([
         getMyOrders(),
-        getMyStats(),
+        getMyStats().catch(() => null),
         refreshFavorites(),
       ]);
       setOrders(ordersData);
       setStats(statsData);
     };
 
-    load();
+    const update = () => getMyStats().then(setStats).catch(() => setStats(null));
+    load().catch(() => setStats(null));
+    window.addEventListener("statistics:changed", update);
+    return () => window.removeEventListener("statistics:changed", update);
   }, [refreshFavorites, user]);
 
   useEffect(() => {
@@ -300,6 +303,17 @@ function PersonalPage() {
         >
           Выйти из аккаунта
         </button>
+
+        {profile?.role === "User" && (
+          <button className="btn btn-danger" onClick={async () => {
+            if (!window.confirm("Удалить аккаунт? Доступ к профилю будет закрыт. Заказы и отзывы сохранятся.")) return;
+            try {
+              await deleteAccount();
+              await logout();
+              navigate("/", { replace: true });
+            } catch (error) { showToast(error.message, "error"); }
+          }}>Удалить аккаунт</button>
+        )}
 
         {stats && (
           <div className="stat-grid personal-stat-grid">

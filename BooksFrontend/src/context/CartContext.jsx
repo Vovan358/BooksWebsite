@@ -1,7 +1,7 @@
 import { getImageUrl } from "../utils/books";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-const CartContext = createContext(null);
+import { CartContext } from "./useCart";
 const CART_STORAGE_KEY = "booksWebsiteCart";
 
 function readStoredCart() {
@@ -171,14 +171,4 @@ export function CartProvider({ children }) {
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
-}
-
-export function useCart() {
-  const context = useContext(CartContext);
-
-  if (!context) {
-    throw new Error("useCart must be used inside CartProvider");
-  }
-
-  return context;
 }

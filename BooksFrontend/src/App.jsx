@@ -3,7 +3,7 @@ import AdminGuard from "./components/AdminGuard";
 import AuthRedirectHandler from "./components/AuthRedirectHandler";
 import AuthModal from "./components/AuthModal";
 import Layout from "./components/Layout";
-import { useAuth } from "./context/AuthContext";
+import { useAuth } from "./context/useAuth";
 import AdminPage from "./pages/AdminPage";
 import AuthPage from "./pages/AuthPage";
 import BookPage from "./pages/BookPage";

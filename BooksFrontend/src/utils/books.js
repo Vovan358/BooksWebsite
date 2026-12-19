@@ -2,7 +2,7 @@ import { backend } from "../backend";
 export const PAGE_SIZE = 6;
 
 export function getImageUrl(book) {
-  if (!book?.imageUrl) return "https://via.placeholder.com/240x320?text=No+Image";
+  if (!book?.imageUrl) return "/no-cover.svg";
   if (book.imageUrl.startsWith("http")) return book.imageUrl;
   if (book.imageUrl.startsWith("data:image")) return book.imageUrl;
   return `${backend}${book.imageUrl}`;

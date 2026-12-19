@@ -118,16 +118,16 @@
         <mxCell id="grafana" value="«component»&#10;Grafana&#10;Графики / логи / трассы" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#fff1e5;strokeColor=#405574;fontColor=#172b44;fontSize=18;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="600" y="855" width="400" height="100" />
         </mxCell>
-        <mxCell id="label0" value="OTLP / HTTP" style="text;align=center;fontSize=16;fillColor=#ffffff;" vertex="1" parent="1">
+        <mxCell id="label0" value="OTLP / gRPC" style="text;align=center;fontSize=16;fillColor=#ffffff;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="136.5" y="246" width="107.0" height="28" />
         </mxCell>
-        <mxCell id="label1" value="OTLP / HTTP" style="text;align=center;fontSize=16;fillColor=#ffffff;" vertex="1" parent="1">
+        <mxCell id="label1" value="OTLP / gRPC" style="text;align=center;fontSize=16;fillColor=#ffffff;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="526.5" y="246" width="107.0" height="28" />
         </mxCell>
-        <mxCell id="label2" value="OTLP / HTTP" style="text;align=center;fontSize=16;fillColor=#ffffff;" vertex="1" parent="1">
+        <mxCell id="label2" value="OTLP / gRPC" style="text;align=center;fontSize=16;fillColor=#ffffff;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="916.5" y="246" width="107.0" height="28" />
         </mxCell>
-        <mxCell id="label3" value="OTLP / HTTP" style="text;align=center;fontSize=16;fillColor=#ffffff;" vertex="1" parent="1">
+        <mxCell id="label3" value="OTLP / gRPC" style="text;align=center;fontSize=16;fillColor=#ffffff;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="1306.5" y="246" width="107.0" height="28" />
         </mxCell>
         <mxCell id="label4" value="HTTP · экспорт" style="text;align=center;fontSize=16;fillColor=#ffffff;" vertex="1" parent="1">
@@ -154,7 +154,7 @@
         <mxCell id="note1" value="Grafana не читает бизнес-БД. Сбой телеметрии не отменяет заказ. Пароли, JWT и адреса не отправляются." style="text;align=left;fontSize=17;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="50" y="1021" width="1520" height="28" />
         </mxCell>
-        <mxCell id="gateway" parent="1" vertex="1" value="Nginx передаёт traceparent и tracestate. Приложения связывают запросы, обращения к InfluxDB и сообщения RabbitMQ.&#10;Журнал прокси содержит статус и длительность без JWT, параметров запроса и тела. Доступ к Grafana отдельный." style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#def4eb;fontColor=#172f47;fontSize=18;spacing=9;">
+        <mxCell id="gateway" parent="1" vertex="1" value="Nginx передаёт traceparent и tracestate. Приложения связывают запросы, обращения к InfluxDB и сообщения RabbitMQ.&#10;Сервисы пишут в Loki шаблон маршрута, статус, длительность и TraceId. Доступ к Grafana отдельный." style="whiteSpace=wrap;html=0;rounded=1;arcSize=8;strokeColor=#56728b;fillColor=#def4eb;fontColor=#172f47;fontSize=18;spacing=9;">
           <mxGeometry as="geometry" x="50" y="1100" width="1500" height="100" />
         </mxCell>
       </root>

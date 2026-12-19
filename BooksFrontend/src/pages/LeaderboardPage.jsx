@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { getLeaderboard } from "../api/api";
 import PageSkeleton from "../components/PageSkeleton";
 import Pagination from "../components/Pagination";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 const PAGE_SIZE = 10;
 
@@ -32,8 +32,11 @@ function LeaderboardPage() {
       setLoading(false);
     };
 
-    load();
-  }, [sortBy, page]);
+    const update = () => load().catch(() => { setData(null); setLoading(false); });
+    update();
+    window.addEventListener("statistics:changed", update);
+    return () => window.removeEventListener("statistics:changed", update);
+  }, [sortBy, page, user]);
 
   const totalPages = Math.max(1, Math.ceil((data?.totalUsers || 0) / PAGE_SIZE));
   const valueKey =
@@ -47,6 +50,7 @@ function LeaderboardPage() {
     return <PageSkeleton />;
   }
 
+  if (!data) return <main className="page-shell">Рейтинг временно недоступен.</main>;
   return (
     <main className="page-shell split-layout">
       <aside className="panel">

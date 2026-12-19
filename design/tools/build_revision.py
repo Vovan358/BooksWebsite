@@ -1,6 +1,6 @@
 """Build the revised five editable draw.io files without overwriting the first review."""
 from pathlib import Path
-import runpy
+import runtime_uml
 import xml.etree.ElementTree as ET
 base=Path(__file__).resolve().parent.parent/'diagrams'
 old=base/'draw io'
@@ -77,7 +77,9 @@ root=d.find('mxGraphModel/root')
 root.find("mxCell[@id='subtitle']").set('value','Четыре сервиса передают диагностику через OTLP. InfluxDB хранит бизнес-статистику отдельно.')
 
 d.find('mxGraphModel').set('pageHeight','1250')
-box('gateway',50,1100,1500,100,'Nginx передаёт traceparent и tracestate. Приложения связывают запросы, обращения к InfluxDB и сообщения RabbitMQ.\nЖурнал прокси содержит статус и длительность без JWT, параметров запроса и тела. Доступ к Grafana отдельный.',green,18)
+box('gateway',50,1100,1500,100,'Nginx передаёт traceparent и tracestate. Приложения связывают запросы, обращения к InfluxDB и сообщения RabbitMQ.\nСервисы пишут в Loki шаблон маршрута, статус, длительность и TraceId. Доступ к Grafana отдельный.',green,18)
+for i in range(4):
+    root.find(f"mxCell[@id='label{i}']").set('value','OTLP / gRPC')
 save('components-03',d)
 dbs=ET.parse(old/'databases.drawio').findall('diagram')
 def addfield(d,key,line):
@@ -97,44 +99,14 @@ for i,(key,fields,rule) in enumerate([
 ('review_changed','comment_id, user_id, book_id  ·  int64\nrating, version  ·  int64     is_deleted  ·  bool','Взять максимальную version для каждого comment_id.\nТолько затем исключить удалённые отзывы.')]):
     box(key,40+i%2*815,250+i//2*235,785,200,key+'\n\n'+fields+'\n\n'+rule,'#e7f1ff',19)
 box('read',40,745,1600,212,'Запись через HTTP /api/v2/write  ·  чтение через Flux /api/v2/query\n\nПовтор события использует тот же ключ точки и те же поля. Подтверждение RabbitMQ после успешной записи.\nСтатус ищется по event_id и проверяется по actor_user_id. Отдельной таблицы ProcessedMessages здесь нет.\nЗапросы берут всю историю. Подсчёт и объединение выполняет StatisticsService на учебном объёме.\nИмена, адреса, пароли и текст отзывов в InfluxDB не передаются.',gold)
-save('databases',*dbs[:3],d,dbs[4])
-def revise(pages,cls,dto,link):
-    identity,store,community,stats=pages
-    def node(p,k):return next(n for n in p['nodes'] if n['name']==k)
-    for p in [identity,stats]:
-        dto(p,'UserDeleted','UserId: int; DeletedAt: DateTime')
-    node(identity,'User')['attrs'].append('+ DeletedAt: DateTime?')
-    node(identity,'AdminUsersController')['methods'].append('+ Delete(userId: int): Task<IActionResult>')
-    directory=node(identity,'UserDirectoryService')
-    directory['attrs'].append('- outbox: OutboxWriter')
-    directory['methods'].append('+ DeleteAsync(admin: Caller, userId: int): Task')
-    link(identity,'UserDirectoryService','UserDeleted')
-    node(identity,'ProfileController')['methods'].append('+ DeleteMine(): Task<IActionResult>')
-    node(identity,'ProfileService')['attrs'].append('- directory: UserDirectoryService')
-    node(identity,'ProfileService')['methods'].append('+ DeleteMineAsync(caller: Caller): Task')
-    directory['methods'][-1]='+ DeleteAsync(caller: Caller, userId: int): Task'
-    stats['nodes']=[n for n in stats['nodes'] if n['name'] not in ['StatisticsDbContext','ProcessedMessage']]
-    stats['links']=[e for e in stats['links'] if not set(e[:2]) & {'StatisticsDbContext','ProcessedMessage'}]
-    cls(stats,'InfluxClient',3,'- http: HttpClient; - bucket: string','+ WriteAsync(point: EventPoint): Task; + QueryAsync(flux: string): Task<EventPoint[]>')
-    cls(stats,'EventPoint',5,'+ Measurement: string; + EventId: Guid; + Time: DateTime; + ActorUserId: int?; + Fields: Dictionary<string, object>',kind='point')
-    cls(stats,'DeletedUser',5,'+ UserId: int; + DeletedAt: DateTime',kind='point')
-    for k in ['RegisteredUser','OrderFact','ReviewFact']:
-        node(stats,k)['kind']='projection'
-    node(stats,'ReviewFact')['methods']=['+ IsNewerThan(other: ReviewFact): bool']
-    node(stats,'StatisticsEventHandler')['attrs']=['- facts: FactWriter']
-    node(stats,'StatisticsEventHandler')['methods'].append('+ HandleAsync(event: EventEnvelope<UserDeleted>): Task')
-    for k in ['StatisticsQueries','FactWriter']:
-        node(stats,k)['attrs']=['- influx: InfluxClient']
-    node(stats,'FactWriter')['methods']=['+ WriteAsync(event: EventEnvelope<'+e+'>): Task' for e in ['UserRegistered','UserDeleted','OrderCreated','ReviewChanged']]
-    node(stats,'StatisticsQueries')['methods'][-1]='+ FindProcessedAsync(eventId: Guid): Task<EventPoint?>'
-    node(stats,'StatisticsQueries')['methods'].append('- LatestReviews(points: EventPoint[]): ReviewFact[]')
-    for k in ['RegisteredUser','OrderFact','ReviewFact','DeletedUser']:
-        link(stats,'StatisticsQueries',k)
-    link(stats,'FactWriter','EventPoint')
-    link(stats,'FactWriter','DeletedUser')
-    for p in pages:
-        if p!=identity:link(p,'AccessGuards','IdentityHttpClient')
-model=runpy.run_path(str(Path(__file__).with_name('build_microservices.py')),init_globals={'revision':revise})
+from runtime_schema import apply_schema
+apply_schema(dbs)
+redis=dbs[4]
+redis.find(".//mxCell[@id='value']").set("value", 'Один элемент JSON — BookResponse\n\nAvailable (bool), SoldCount (long)\nSocial (null), SocialAvailable (false)\nBook — вложенный объект BookBaseResponse\n    Id, Price, Stock — целые числа\n    Title, Author, Description, ImageUrl — строки\n    CreatedAt — время UTC в формате ISO 8601\n    IsHidden, IsDeleted — логические значения\n    RowVersion — строка Base64')
+limits=redis.find(".//mxCell[@id='limits']")
+limits.set('value',limits.get('value').replace('SoldCount и социальные показатели не входят в BookBaseResponse и не хранятся в этом ключе.', 'SoldCount сохраняется при загрузке из SQL. Social заполняется после чтения из кэша.'))
+save('databases',*dbs[:3],d,redis)
+runtime_uml.OUT.write_bytes(runtime_uml.build(runtime_uml.model()))
 for f in out.glob('*.drawio'):
     for sheet in ET.parse(f).findall('diagram'):
         cells=sheet.findall('.//mxCell')

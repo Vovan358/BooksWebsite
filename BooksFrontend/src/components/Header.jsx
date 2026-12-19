@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { getBooks } from "../api/api";
-import { useAuth } from "../context/AuthContext";
-import { useCart } from "../context/CartContext";
-import { useProfile } from "../context/ProfileContext";
+import { useAuth } from "../context/useAuth";
+import { useCart } from "../context/useCart";
+import { useProfile } from "../context/useProfile";
 
 function Header() {
   const [booksCount, setBooksCount] = useState(0);

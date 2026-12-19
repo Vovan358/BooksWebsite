@@ -4,7 +4,7 @@ import { getBooks } from "../api/api";
 import BookGrid from "../components/BookGrid";
 import PageSkeleton from "../components/PageSkeleton";
 import Pagination from "../components/Pagination";
-import { useFavorites } from "../context/FavoritesContext";
+import { useFavorites } from "../context/useFavorites";
 import { filterBooks, paginate, PAGE_SIZE, sortBooks } from "../utils/books";
 
 const SORT_OPTIONS = new Set([
@@ -28,10 +28,12 @@ function CataloguePage() {
 
   const search = searchParams.get("q") || "";
   const sortParam = searchParams.get("sort") || "name";
-  const sortBy = SORT_OPTIONS.has(sortParam) ? sortParam : "name";
+  const offline = books.some(book => book.socialAvailable === false);
+  const dependent = ["averageRating", "commentsNumber", "favoritesCount"].includes(sortParam);
+  const sortBy = SORT_OPTIONS.has(sortParam) && !(offline && dependent) ? sortParam : "name";
   const sortDirection = searchParams.get("dir") === "desc" ? "desc" : "asc";
   const onlyAvailable = searchParams.get("available") === "1";
-  const onlyReviewed = searchParams.get("reviewed") === "1";
+  const onlyReviewed = !offline && searchParams.get("reviewed") === "1";
   const page = Math.max(Number(searchParams.get("page")) || 1, 1);
 
   const updateCatalogueParams = (updates) => {
@@ -152,9 +154,9 @@ function CataloguePage() {
             <option value="cost">Цена</option>
             <option value="stock">Наличие</option>
             <option value="soldCount">Количество заказов</option>
-            <option value="favoritesCount">Количество в избранном</option>
-            <option value="commentsNumber">Количество отзывов</option>
-            <option value="averageRating">Средний рейтинг</option>
+            <option disabled={offline} value="favoritesCount">Количество в избранном</option>
+            <option disabled={offline} value="commentsNumber">Количество отзывов</option>
+            <option disabled={offline} value="averageRating">Средний рейтинг</option>
             <option value="author">Автор</option>
             <option value="name">Название</option>
           </select>
@@ -175,7 +177,7 @@ function CataloguePage() {
           Только в наличии
         </button>
         <button
-          className={`filter-chip ${onlyReviewed ? "is-active" : ""}`}
+          disabled={offline} className={`filter-chip ${onlyReviewed ? "is-active" : ""}`}
           type="button"
           onClick={() =>
             updateCatalogueParams({

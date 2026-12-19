@@ -3,10 +3,10 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { getBook, getBooks } from "../api/api";
 import BookGrid from "../components/BookGrid";
 import CommentsSection from "../components/CommentsSection";
-import { useCart } from "../context/CartContext";
-import { useFavorites } from "../context/FavoritesContext";
-import { useProfile } from "../context/ProfileContext";
-import { useToast } from "../context/ToastContext";
+import { useCart } from "../context/useCart";
+import { useFavorites } from "../context/useFavorites";
+import { useProfile } from "../context/useProfile";
+import { useToast } from "../context/useToast";
 import { getBookBadge, getImageUrl, getRatingClass } from "../utils/books";
 import { pluralRu } from "../utils/plural";
 import { addRecentlyViewed, removeRecentlyViewed } from "../utils/recentlyViewed";
@@ -151,7 +151,7 @@ function BookPage() {
                   : `${soldCount} ${pluralRu(soldCount, "заказ", "заказа", "заказов")}`}
               </span>
               <span>|</span>
-              <span>{favoritesCount} ♥</span>
+              <span>{book.socialAvailable === false ? "—" : favoritesCount} ♥</span>
             </span>
             
           </div>
@@ -171,7 +171,7 @@ function BookPage() {
             </div>
             <div className="stat-tile">
               <span className={`stat-value ${hasComments ? "" : "empty-stat neutral-empty-stat"}`}>
-                {hasComments ? book.commentsNumber : "нет отзывов"}
+                {book.socialAvailable === false ? "—" : hasComments ? book.commentsNumber : "нет отзывов"}
               </span>
               <span className="stat-label">Отзывов</span>
             </div>

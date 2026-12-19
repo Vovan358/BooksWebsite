@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import { useProfile } from "../context/ProfileContext";
+import { useAuth } from "../context/useAuth";
+import { useProfile } from "../context/useProfile";
 
 function AdminGuard() {
   const location = useLocation();

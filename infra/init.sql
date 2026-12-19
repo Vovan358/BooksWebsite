@@ -1,0 +1,42 @@
+IF DB_ID('IdentityDb') IS NULL EXEC('CREATE DATABASE IdentityDb');
+GO
+IF SUSER_ID('IdentityApp') IS NULL CREATE LOGIN IdentityApp WITH PASSWORD = '$(BOOKS_IDENTITY)', DEFAULT_DATABASE = IdentityDb;
+GO
+USE IdentityDb;
+IF USER_ID('IdentityApp') IS NULL CREATE USER IdentityApp FOR LOGIN IdentityApp;
+ALTER ROLE db_datareader ADD MEMBER IdentityApp;
+ALTER ROLE db_datawriter ADD MEMBER IdentityApp;
+GRANT CREATE TABLE TO IdentityApp;
+GRANT ALTER ON SCHEMA::dbo TO IdentityApp;
+GRANT REFERENCES ON SCHEMA::dbo TO IdentityApp;
+GO
+USE master;
+GO
+IF DB_ID('StoreDb') IS NULL EXEC('CREATE DATABASE StoreDb');
+GO
+IF SUSER_ID('StoreApp') IS NULL CREATE LOGIN StoreApp WITH PASSWORD = '$(BOOKS_STORE)', DEFAULT_DATABASE = StoreDb;
+GO
+USE StoreDb;
+IF USER_ID('StoreApp') IS NULL CREATE USER StoreApp FOR LOGIN StoreApp;
+ALTER ROLE db_datareader ADD MEMBER StoreApp;
+ALTER ROLE db_datawriter ADD MEMBER StoreApp;
+GRANT CREATE TABLE TO StoreApp;
+GRANT ALTER ON SCHEMA::dbo TO StoreApp;
+GRANT REFERENCES ON SCHEMA::dbo TO StoreApp;
+GO
+USE master;
+GO
+IF DB_ID('CommunityDb') IS NULL EXEC('CREATE DATABASE CommunityDb');
+GO
+IF SUSER_ID('CommunityApp') IS NULL CREATE LOGIN CommunityApp WITH PASSWORD = '$(BOOKS_COMMUNITY)', DEFAULT_DATABASE = CommunityDb;
+GO
+USE CommunityDb;
+IF USER_ID('CommunityApp') IS NULL CREATE USER CommunityApp FOR LOGIN CommunityApp;
+ALTER ROLE db_datareader ADD MEMBER CommunityApp;
+ALTER ROLE db_datawriter ADD MEMBER CommunityApp;
+GRANT CREATE TABLE TO CommunityApp;
+GRANT ALTER ON SCHEMA::dbo TO CommunityApp;
+GRANT REFERENCES ON SCHEMA::dbo TO CommunityApp;
+GO
+USE master;
+GO

@@ -34,8 +34,8 @@ function UserPage() {
       setLoading(false);
     };
 
-    load();
-  }, [id]);
+    load().catch(() => { setProfile(null); setLoading(false); });
+  }, [id, location.pathname, location.state, navigate]);
 
   const filteredFavorites = useMemo(
     () => filterBooks(profile?.favoriteBooks || [], ""),
@@ -113,7 +113,7 @@ function UserPage() {
             </div>
           </div>
         ) : (
-          <div className="empty-state">Пользователь скрыл статистику.</div>
+          <div className="empty-state">{profile.statsOffline ? "Статистика временно недоступна." : "Пользователь скрыл статистику."}</div>
         )}
       </section>
 
@@ -150,7 +150,7 @@ function UserPage() {
             )}
           </>
         ) : (
-          <div className="empty-state">Пользователь скрыл избранное.</div>
+          <div className="empty-state">{profile.favoritesOffline ? "Избранное временно недоступно." : "Пользователь скрыл избранное."}</div>
         )}
       </section>
 
@@ -181,7 +181,7 @@ function UserPage() {
                       <span className="muted">
                         {order.deliveryAddress
                           ? formatAddress([order.deliveryAddress])
-                          : "Адрес доставки не указан."}
+                          : ""}
                       </span>
                     </div>
                   </div>
@@ -202,7 +202,7 @@ function UserPage() {
             </>
           )
         ) : (
-          <div className="empty-state">Пользователь скрыл историю заказов.</div>
+          <div className="empty-state">{profile.ordersOffline ? "История временно недоступна." : "Пользователь скрыл историю заказов."}</div>
         )}
       </section>
     </main>

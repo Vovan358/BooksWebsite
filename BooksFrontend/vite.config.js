@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { execFileSync } from 'node:child_process'
 import { Agent } from 'node:https'
+import process from 'node:process'
 
 // Trust only public localhost certificates already trusted by the Windows user.
 function devAgent() {
@@ -20,17 +21,12 @@ function devAgent() {
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ command }) => ({
-  plugins: [react()],
-  server: {
-    proxy: {
-      '/backend/': {
-        target: 'https://localhost:7149',
-        changeOrigin: true,
-        secure: true,
-        agent: command === 'serve' ? devAgent() : undefined,
-        rewrite: path => path.replace(/^\/backend/, ''),
-      },
-    },
-  },
-}))
+export default defineConfig(({ command }) => {
+  const agent = command === 'serve' ? devAgent() : undefined
+  const gateway = { target: 'https://localhost:7443', changeOrigin: true, secure: true, agent }
+  return {
+    plugins: [react()],
+    build: { rollupOptions: { input: ['index.html', 'status.html'] } },
+    server: { proxy: { '/api/': gateway, '/images/': gateway } },
+  }
+})

@@ -1,8 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { addFavorite, getFavorites, removeFavorite } from "../api/api";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "./useAuth";
 
-const FavoritesContext = createContext(null);
+import { FavoritesContext } from "./useFavorites";
 
 export function FavoritesProvider({ children }) {
   const { token, openAuth } = useAuth();
@@ -150,14 +150,4 @@ export function FavoritesProvider({ children }) {
       {children}
     </FavoritesContext.Provider>
   );
-}
-
-export function useFavorites() {
-  const context = useContext(FavoritesContext);
-
-  if (!context) {
-    throw new Error("useFavorites must be used inside FavoritesProvider");
-  }
-
-  return context;
 }

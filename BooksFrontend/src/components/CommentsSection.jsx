@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { addComment, deleteComment, getComments, reportComment, voteComment } from "../api/api";
-import { useAuth } from "../context/AuthContext";
-import { useProfile } from "../context/ProfileContext";
-import { useToast } from "../context/ToastContext";
+import { useAuth } from "../context/useAuth";
+import { useProfile } from "../context/useProfile";
+import { useToast } from "../context/useToast";
 import Pagination from "./Pagination";
 import CommentForm from "./CommentForm";
 import CommentItem from "./CommentItem";
@@ -13,27 +13,30 @@ function CommentsSection({ book, onChanged }) {
   const { user, openAuth } = useAuth();
   const { profile, isAdmin } = useProfile();
   const { showToast } = useToast();
+  const [offline, setOffline] = useState(false);
   const [comments, setComments] = useState([]);
   const [sortBy, setSortBy] = useState("newFirst");
-  const [page, setPage] = useState(1);
+  const [selectedPage, setPage] = useState(null);
 
   useEffect(() => {
     const load = async () => {
       const data = await getComments(book.id);
+      setOffline(false);
       setComments(data);
     };
 
-    load();
-  }, [book.id]);
+    load().catch(() => setOffline(true));
+  }, [book.id, user]);
 
   const handleAdd = async (newComment) => {
     try {
       const saved = await addComment(newComment);
       setComments((prev) => [...prev, saved]);
+      setPage(1);
       showToast("Отзыв оставлен!");
       onChanged?.();
-    } catch {
-      showToast("Вы уже оставили отзыв на эту книгу.", "error");
+    } catch (error) {
+      showToast(error.message, "error");
     }
   };
 
@@ -107,19 +110,11 @@ function CommentsSection({ book, onChanged }) {
     return sorted;
   }, [comments, sortBy]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [sortBy, comments.length]);
-
   const totalPages = Math.max(1, Math.ceil(sortedComments.length / COMMENT_PAGE_SIZE));
-  useEffect(() => {
-    if (!window.location.hash) return;
-    const targetId = Number(window.location.hash.replace("#comment-", ""));
-    const index = sortedComments.findIndex((comment) => comment.id === targetId);
-    if (index >= 0) {
-      setPage(Math.floor(index / COMMENT_PAGE_SIZE) + 1);
-    }
-  }, [sortedComments]);
+  const targetId = Number(window.location.hash.replace("#comment-", ""));
+  const index = sortedComments.findIndex(comment => comment.id === targetId);
+  const targetPage = index < 0 ? 1 : Math.floor(index / COMMENT_PAGE_SIZE) + 1;
+  const page = Math.min(totalPages, selectedPage ?? targetPage);
 
   const visibleComments = sortedComments.slice(
     (page - 1) * COMMENT_PAGE_SIZE,
@@ -128,7 +123,7 @@ function CommentsSection({ book, onChanged }) {
   useEffect(() => {
     if (!window.location.hash || visibleComments.length === 0) return;
     window.setTimeout(() => {
-      const target = document.querySelector(window.location.hash);
+      const target = document.getElementById(window.location.hash.slice(1));
       target?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 0);
   }, [page, visibleComments]);
@@ -136,13 +131,14 @@ function CommentsSection({ book, onChanged }) {
     profile?.userId && comments.some((comment) => comment.userId === profile.userId)
   );
 
+  if (offline) return <section className="review-section">Отзывы временно недоступны</section>;
   return (
     <section className="review-section">
       <div className="page-title-row">
         <div>
           <h1>Отзывы ({comments.length})</h1>
           <p className="page-subtitle">
-            Средняя оценка: {averageRating.toFixed(1)}/10
+            Средняя оценка: {comments.length ? averageRating.toFixed(1) + "/10" : "—"}
           </p>
         </div>
       </div>
@@ -158,7 +154,7 @@ function CommentsSection({ book, onChanged }) {
               style = {{marginTop: 30, marginBottom: 10}}
               className="select-input"
               value={sortBy}
-              onChange={(event) => setSortBy(event.target.value)}
+              onChange={(event) => { setPage(1); setSortBy(event.target.value); }}
             >
               <option value="newFirst">Сначала новые</option>
               <option value="oldFirst">Сначала старые</option>
@@ -176,9 +172,9 @@ function CommentsSection({ book, onChanged }) {
                 key={comment.id}
                 comment={comment}
                 canDelete={isAdmin}
-                onDelete={handleDelete}
-                onReport={handleReport}
-                onVote={handleVote}
+                onDelete={(...args) => handleDelete(...args).catch(error => showToast(error.message, "error"))}
+                onReport={(...args) => handleReport(...args).catch(error => showToast(error.message, "error"))}
+                onVote={(...args) => handleVote(...args).catch(error => showToast(error.message, "error"))}
               />
             ))}
           </div>

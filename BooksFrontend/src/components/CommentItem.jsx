@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useProfile } from "../context/ProfileContext";
+import { useProfile } from "../context/useProfile";
 import { formatRelativeDate } from "../utils/date";
 
 function CommentItem({ comment, canDelete = false, onDelete, onReport, onVote }) {
@@ -10,7 +10,7 @@ function CommentItem({ comment, canDelete = false, onDelete, onReport, onVote })
   const scoreClass =
     score > 0 ? "comment-score-positive" : score < 0 ? "comment-score-negative" : "";
   const isOwnComment = Boolean(profile?.userId && comment.userId === profile.userId);
-  const authorContent = comment.userId ? (
+  const authorContent = comment.userId && comment.profileAvailable !== false ? (
     <Link
       className="review-author-link"
       to={`/users/${comment.userId}`}
@@ -27,7 +27,7 @@ function CommentItem({ comment, canDelete = false, onDelete, onReport, onVote })
       className={`review-item ${isOwnComment ? "is-own-comment" : ""}`}
       id={`comment-${comment.id}`}
     >
-      {canDelete && (
+      {(canDelete || isOwnComment) && (
         <button
           className="comment-delete-button"
           type="button"

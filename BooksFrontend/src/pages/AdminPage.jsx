@@ -4,6 +4,7 @@ import {
   clearAdminBookComments,
   createAdminBook,
   deleteAdminBook,
+  deleteUser,
   deleteAdminComment,
   getBook,
   getAdminBooks,
@@ -17,7 +18,7 @@ import {
 import { getImageUrl } from "../utils/books";
 import PageSkeleton from "../components/PageSkeleton";
 import Pagination from "../components/Pagination";
-import { useToast } from "../context/ToastContext";
+import { useToast } from "../context/useToast";
 import { formatRelativeDate } from "../utils/date";
 import { pluralRu } from "../utils/plural";
 import { removeRecentlyViewed } from "../utils/recentlyViewed";
@@ -92,7 +93,11 @@ function AdminPage() {
   };
 
   useEffect(() => {
-    refreshDashboard();
+    const refresh = () => refreshDashboard().catch(() => setDashboard(null));
+    refresh();
+    window.addEventListener("statistics:changed", refresh);
+    const timer = setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+    return () => { clearInterval(timer); window.removeEventListener("statistics:changed", refresh); };
   }, []);
 
   useEffect(() => {
@@ -102,7 +107,7 @@ function AdminPage() {
     } else if (section) {
       localStorage.setItem("booksWebsiteAdminSection", section);
     }
-  }, [location.pathname, navigate]);
+  }, [location.pathname, navigate, section]);
 
   return (
     <main className="page-shell admin-page">
@@ -155,6 +160,8 @@ function Dashboard({ dashboard }) {
 }
 
 function AdminUsers() {
+  const { showToast } = useToast();
+  const [revision, setRevision] = useState(0);
   const [search, setSearch] = useState("");
   const [direction, setDirection] = useState("desc");
   const [page, setPage] = useState(1);
@@ -162,15 +169,14 @@ function AdminUsers() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
     getAdminUsers({
       search,
       sortBy: "createdAt",
       direction,
       page,
       pageSize: PAGE_SIZE,
-    }).then(setData).finally(() => setLoading(false));
-  }, [direction, page, search]);
+    }).then(setData).catch(() => setData(null)).finally(() => setLoading(false));
+  }, [direction, page, search, revision]);
 
   return (
     <section className="panel">
@@ -187,13 +193,13 @@ function AdminUsers() {
         />
         <DirectionButton direction={direction} setDirection={setDirection} />
       </div>
-      {loading ? <PageSkeleton /> : <table className="data-table">
+      {loading ? <PageSkeleton /> : !data ? <p>Раздел временно недоступен.</p> : <table className="data-table">
         <thead>
           <tr>
             <th>#</th>
             <th>Пользователь</th>
             <th>Роль</th>
-            <th>Создан</th>
+            <th>Создан</th><th>Действие</th>
           </tr>
         </thead>
         <tbody>
@@ -211,6 +217,16 @@ function AdminUsers() {
               </td>
               <td>{user.role}</td>
               <td>{formatRelativeDate(user.createdAt)}</td>
+              <td>{user.role === "User" && (
+                <button className="btn btn-danger" onClick={async () => {
+                  if (!window.confirm("Удалить аккаунт " + user.username + "? Заказы и отзывы сохранятся.")) return;
+                  try {
+                    await deleteUser(user.id);
+                    setRevision(n => n + 1);
+                    showToast("Аккаунт удалён.");
+                  } catch (error) { showToast(error.message, "error"); }
+                }}>Удалить</button>
+              )}</td>
             </tr>
           ))}
         </tbody>
@@ -235,9 +251,8 @@ function AdminOrders() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
     getAdminOrders({ search, sortBy, direction, page, pageSize: PAGE_SIZE })
-      .then(setData)
+      .then(setData).catch(() => setData(null))
       .finally(() => setLoading(false));
   }, [direction, page, search, sortBy]);
 
@@ -263,13 +278,13 @@ function AdminOrders() {
           </select>
         </div>
       </div>
-      {loading ? <PageSkeleton /> : <table className="data-table">
+      {loading ? <PageSkeleton /> : !data ? <p>Раздел временно недоступен.</p> : <table className="data-table">
         <thead>
           <tr>
             <th>#</th>
             <th>Пользователь</th>
             <th>Дата</th>
-            <th>Состав заказа</th>
+            <th>Состав заказа</th><th>Адрес доставки</th>
             <th>Итого</th>
           </tr>
         </thead>
@@ -278,16 +293,17 @@ function AdminOrders() {
             <tr key={order.id}>
               <td>{order.id}</td>
               <td>
-                <Link
+                {order.profileAvailable === false ? order.username : (<Link
                   className="review-author-link"
                   to={`/users/${order.userId}`}
                   state={{ username: order.username }}
                 >
                   {order.username}
-                </Link>
+                </Link>)}
               </td>
               <td>{formatRelativeDate(order.date)}</td>
               <td>{order.books.map((book) => `${book.title} x${book.quantity}`).join(", ")}</td>
+              <td>{order.deliveryAddress || "—"}</td>
               <td>{order.totalPrice} ₽</td>
             </tr>
           ))}
@@ -312,9 +328,8 @@ function AdminComments({ onChanged, showToast }) {
   const [loading, setLoading] = useState(true);
 
   const load = () => {
-    setLoading(true);
     getAdminComments({ search, onlyReported, page, pageSize: PAGE_SIZE })
-      .then(setData)
+      .then(setData).catch(() => setData(null))
       .finally(() => setLoading(false));
   };
 
@@ -350,7 +365,7 @@ function AdminComments({ onChanged, showToast }) {
           {onlyReported ? "Жалобы" : "Все"}
         </button>
       </div>
-      {loading ? <PageSkeleton /> : <div className="admin-comment-list">
+      {loading ? <PageSkeleton /> : !data ? <p>Раздел временно недоступен.</p> : <div className="admin-comment-list">
         {(data?.items || []).map((comment, index) => (
           <article
             className={`admin-comment-card ${comment.hasReports ? "has-report" : ""}`}
@@ -372,7 +387,7 @@ function AdminComments({ onChanged, showToast }) {
               >
                 #{(data.page - 1) * data.pageSize + index + 1}
               </Link>
-              {comment.userId ? (
+              {comment.userId && comment.profileAvailable !== false ? (
                 <Link
                   className="review-author-link"
                   to={`/users/${comment.userId}`}
@@ -427,9 +442,8 @@ function AdminBooks({ onChanged, showToast }) {
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   const load = () => {
-    setLoading(true);
     getAdminBooks({ search, page, pageSize: PAGE_SIZE })
-      .then(setData)
+      .then(setData).catch(() => setData(null))
       .finally(() => setLoading(false));
   };
 
@@ -438,6 +452,7 @@ function AdminBooks({ onChanged, showToast }) {
   const openEdit = (book) =>
     setEditingBook({
       id: book.id,
+      rowVersion: book.rowVersion,
       title: book.bookName,
       author: book.author,
       price: book.price,
@@ -464,6 +479,7 @@ function AdminBooks({ onChanged, showToast }) {
       .then((loadedBook) => {
         setEditingBook({
           id: loadedBook.id,
+          rowVersion: loadedBook.rowVersion,
           title: loadedBook.title,
           author: loadedBook.author,
           price: loadedBook.price,
@@ -515,7 +531,7 @@ function AdminBooks({ onChanged, showToast }) {
 
   const removeBook = async () => {
     try {
-      await deleteAdminBook(deleteTarget.id);
+      await deleteAdminBook(deleteTarget.id, deleteTarget.rowVersion);
       showToast("Книга удалена.");
       removeRecentlyViewed(deleteTarget.id);
       window.dispatchEvent(
@@ -528,7 +544,7 @@ function AdminBooks({ onChanged, showToast }) {
       await onChanged();
       load();
     } catch (error) {
-      const hasOrders = (error.message || "").includes("orders");
+      const hasOrders = error.code === "BOOK_HAS_ORDERS";
       showToast(
         hasOrders
           ? "Книгу нельзя удалить: по ней уже есть заказы."
@@ -539,7 +555,7 @@ function AdminBooks({ onChanged, showToast }) {
   };
 
   const toggleHidden = async (book) => {
-    await setAdminBookHidden(book.id, !book.isHidden);
+    await setAdminBookHidden(book.id, !book.isHidden, book.rowVersion);
     showToast(book.isHidden ? "Книга снова продаётся." : "Продажи книги прекращены.");
     emitBooksChanged();
     await onChanged();
@@ -575,8 +591,16 @@ function AdminBooks({ onChanged, showToast }) {
       };
 
       if (book.title && book.author) {
-        await createAdminBook(book);
-        imported += 1;
+        try {
+          await createAdminBook(book);
+          imported += 1;
+        } catch (error) {
+          showToast("Импортировано " + imported + ". " + error.message, "error");
+          event.target.value = "";
+          emitBooksChanged();
+          load();
+          return;
+        }
       }
     }
 
@@ -617,7 +641,7 @@ function AdminBooks({ onChanged, showToast }) {
           </button>
         </div>
       </div>
-      {loading ? <PageSkeleton /> : <table className="data-table admin-books-table">
+      {loading ? <PageSkeleton /> : !data ? <p>Раздел временно недоступен.</p> : <table className="data-table admin-books-table">
         <thead>
           <tr>
             <th>Id</th>
@@ -643,7 +667,7 @@ function AdminBooks({ onChanged, showToast }) {
                 </Link>
               </td>
               <td>{book.author}</td>
-              <td>{book.rating.toFixed(1)}</td>
+              <td>{book.rating?.toFixed(1) ?? "—"}</td>
               <td>{book.orders}</td>
               <td>{book.stock}</td>
               <td className="admin-actions-cell">
@@ -659,7 +683,7 @@ function AdminBooks({ onChanged, showToast }) {
                 {menuBookId === book.id && (
                   <div className="admin-row-menu" onClick={(event) => event.stopPropagation()}>
                     <button onClick={() => openEdit(book)}>Редактировать</button>
-                    <button onClick={() => toggleHidden(book)}>
+                    <button onClick={() => toggleHidden(book).catch(error => { showToast(error.message, "error"); load(); })}>
                       {book.isHidden ? "Показать" : "Скрыть"}
                     </button>
                     <button onClick={() => setDeleteTarget(book)}>Удалить</button>
@@ -682,7 +706,7 @@ function AdminBooks({ onChanged, showToast }) {
         <BookEditor
           book={editingBook}
           onClose={() => setEditingBook(null)}
-          onSave={saveBook}
+          onSave={input => saveBook(input).catch(error => { showToast(error.message, "error"); load(); })}
           onClearComments={clearComments}
         />
       )}
