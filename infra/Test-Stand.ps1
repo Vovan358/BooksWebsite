@@ -7,17 +7,27 @@ try {
     function Request-Stage($method,$url,$expected) {
         $request=[Net.Http.HttpRequestMessage]::new([Net.Http.HttpMethod]::new($method),$url)
         $null=$request.Headers.TryAddWithoutValidation('traceparent',('00-'+[guid]::NewGuid().ToString('N')+'-abcdef1234567890-01'))
-        $response=$client.SendAsync($request).GetAwaiter().GetResult()
+        $response=$null
         try {
+            # Compose binds IPv4 only. Keep the HTTPS name for TLS and nginx.
+            if ($request.RequestUri.Scheme -eq 'https') {
+                $request.Headers.Host="localhost:$($request.RequestUri.Port)"
+            }
+            $response=$client.SendAsync($request).GetAwaiter().GetResult()
             $body=$response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
             if ([int]$response.StatusCode -ne $expected) {
                 throw "$method $url expected $expected, got $([int]$response.StatusCode) $($body.Substring(0,[Math]::Min(180,$body.Length)))"
             }
             return $body
-        } finally { $response.Dispose(); $request.Dispose() }
+        } catch {
+            throw "Stand check failed: $method $url - $($_.Exception.GetBaseException().Message)"
+        } finally {
+            if ($response) { $response.Dispose() }
+            $request.Dispose()
+        }
     }
-    $base='https://localhost:7443'
-    $diag='https://localhost:7444'
+    $base='https://127.0.0.1:7443'
+    $diag='https://127.0.0.1:7444'
     $page=Request-Stage GET "$base/" 200
     if ($page -notmatch 'src="(/assets/[^"]+\.js)"') { throw 'Missing React bundle' }
     $null=Request-Stage GET "$base$($Matches[1])" 200
@@ -58,9 +68,9 @@ try {
         if ($LASTEXITCODE -ne 0 -or ($result -join '').Trim() -ne '1') { throw "SQL isolation: $owner" }
         Write-Host "$owner SQL access: own database only"
     }
-    $grafana=Request-Stage GET 'http://localhost:3300/api/health' 200 | ConvertFrom-Json
+    $grafana=Request-Stage GET 'http://127.0.0.1:3300/api/health' 200 | ConvertFrom-Json
     if ($grafana.database -ne 'ok') { throw 'Grafana DB not ready' }
-    $dashboard=Request-Stage GET 'http://localhost:3300/api/dashboards/uid/books-overview' 200 | ConvertFrom-Json
+    $dashboard=Request-Stage GET 'http://127.0.0.1:3300/api/dashboards/uid/books-overview' 200 | ConvertFrom-Json
     if ($dashboard.dashboard.panels.Count -lt 13) { throw 'BooksWebsite dashboard incomplete' }
     Write-Host "PASS: Grafana dashboard"
     & ./Test-Telemetry.ps1

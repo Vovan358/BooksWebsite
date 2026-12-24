@@ -1,8 +1,8 @@
 $ErrorActionPreference='Stop'
 $root='http://127.0.0.1:3300/api/datasources/proxy/uid'
 $trace=[guid]::NewGuid().ToString('N')
-$headers=@{traceparent="00-$trace-abcdef1234567890-01"}
-$null=Invoke-RestMethod https://localhost:7443/api/v1/books -Headers $headers -TimeoutSec 20
+$headers=@{Host='localhost:7443';traceparent="00-$trace-abcdef1234567890-01"}
+$null=Invoke-RestMethod https://127.0.0.1:7443/api/v1/books -Headers $headers -TimeoutSec 20
 $prom=[uri]::EscapeDataString('count(count by(app)(time()-timestamp(books_alive)<30))')
 $loki=[uri]::EscapeDataString('{service_name="Store"} |= "'+$trace+'"')
 $deadline=[DateTime]::UtcNow.AddSeconds(60)
